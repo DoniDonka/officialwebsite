@@ -18,12 +18,12 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="extras.css">
-    <script src="script.js" defer></script>
-<script src="config.js" defer></script>
-<script src="extras.js" defer></script>
-<script src="nav.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261217">
+<link rel="stylesheet" href="extras.css?v=20261217">
+    <script src="script.js?v=20261217" defer></script>
+<script src="config.js?v=20261217" defer></script>
+<script src="extras.js?v=20261217" defer></script>
+<script src="nav.js?v=20261217" defer></script>
 <link rel="icon" type="image/png" href="assets/profile-rifle.png">
 <meta property="og:title" content="donidonka — personal site">
 <meta property="og:description" content="donidonka — web dev, python and automation. just my corner of the internet.">
@@ -129,6 +129,8 @@
                         <img src="assets/profile-rifle.png" alt="DoniDonka rifle emblem" class="avatar-image">
                     </div>
 
+                    <div class="hero-pill v2-only"><span class="status-dot"></span><span>building stuff · uz → us</span></div>
+
                     <p class="eyebrow">just my corner of the internet</p>
 
                     <h1>DoniDonka</h1>
@@ -142,6 +144,7 @@
                     </p>
                     <div class="hero-actions">
                         <a class="primary-action" href="#projects">see what i've made <span>↘</span></a>
+                        <a class="secondary-action v2-only" href="zerocoord.html">zerocoord apk <span>↓</span></a>
                         <a class="secondary-action" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer">github <span>↗</span></a>
                     </div>
 
@@ -344,6 +347,20 @@
                     <span class="section-line"></span>
                 </div>
 
+                <div class="featured-release v2-only">
+                    <img class="featured-icon" src="zerocoord-icon.svg" width="84" height="84" alt="ZeroCoord app icon">
+                    <div class="featured-copy">
+                        <span class="featured-label">featured release · android</span>
+                        <h3>ZeroCoord v1.0</h3>
+                        <p>android mock-location app built in kotlin with openstreetmap, touch joystick, and five movement modes. ios coming soon.</p>
+                        <div class="project-tags"><span>lock</span><span>joystick</span><span>route</span><span>orbit</span><span>wander</span></div>
+                    </div>
+                    <div class="featured-actions">
+                        <a class="primary-action" href="ZeroCoord.apk" download>download apk (2.79 MB) <span>↓</span></a>
+                        <a class="secondary-action" href="zerocoord.html">open page <span>→</span></a>
+                    </div>
+                </div>
+
                 <div class="project-grid">
                     <a class="project-card" href="https://github.com/DoniDonka/SecureText" target="_blank" rel="noopener noreferrer">
                         <div class="project-card-top"><span class="project-number">PROJECT / 01</span><span class="project-open">↗</span></div>
@@ -366,13 +383,17 @@
                         <p>a small web interface and api for looking up player records and blacklist details.</p>
                         <div class="project-tags"><span>fastapi</span><span>api</span><span>web</span></div>
                     </a>
-                    <a class="project-card v2-only" href="zerocoord.html">
-                        <div class="project-card-top"><span class="project-number">PROJECT / 04</span><span class="project-open">↗</span></div>
-                        <div class="project-glyph">ZC<span>.</span></div>
-                        <h3>ZeroCoord</h3>
-                        <p>an android mock-location utility built in kotlin with openstreetmap, a vector joystick, and five coordinate modes. ios coming soon.</p>
-                        <div class="project-tags"><span>kotlin</span><span>android</span><span>ios soon</span></div>
-                    </a>
+                </div>
+            </section>
+
+            <section class="content-section v2-only" id="github-live">
+                <div class="section-heading">
+                    <span class="section-index">05</span>
+                    <h2>recent on github</h2>
+                    <span class="section-line"></span>
+                </div>
+                <div class="gh-grid" id="gh-recent">
+                    <a class="gh-fallback" href="https://github.com/DoniDonka?tab=repositories" target="_blank" rel="noopener noreferrer">view repositories on github ↗</a>
                 </div>
             </section>
         </main>

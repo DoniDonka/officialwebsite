@@ -88,13 +88,23 @@
             return first;
         };
 
+        const captcha = (enabled && window.ddMountHCaptcha && el("t-captcha")) ? window.ddMountHCaptcha(el("t-captcha")) : null;
+
         el("t-copy").addEventListener("click", async () => {
             try { await navigator.clipboard.writeText("subject: " + val("subject") + "\n\n" + body("(not sent)")); window.ddToast("copied", "your message is on the clipboard. you can paste it on github.", 3500); } catch { window.ddToast("couldn't copy", "your browser blocked it. select the text and copy it yourself.", 3500); }
         });
 
         form.addEventListener("submit", async (e) => {
             e.preventDefault(); if (!enabled) return; status("");
+            if (el("err-captcha")) el("err-captcha").textContent = "";
             const bad = errs(); if (bad) { bad.focus(); status("a couple of things need fixing."); return; }
+            const capToken = captcha ? captcha.getToken() : "";
+            if (captcha && !capToken) {
+                if (el("err-captcha")) el("err-captcha").textContent = "complete the verification check first.";
+                status("complete the verification check first.");
+                el("t-captcha")?.scrollIntoView({ block: "nearest" });
+                return;
+            }
             if (f.website.value) { status("couldn't send that. if you're a real person, reload the page and try again."); return; }
             if (Date.now() - opened < 2500) { status("that was quick. give it a second and try again."); return; }
             const now = Date.now(), log = (() => { try { return JSON.parse(store.get("dd-ticket-log") || "[]"); } catch { return []; } })().filter((t) => now - t < 864e5);
@@ -103,6 +113,7 @@
 
             const id = mkId(), subj = val("subject"), reply = val("reply"), fd = new FormData();
             Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+            if (capToken) fd.append("h-captcha-response", capToken);
             fd.append("subject", "[" + id + "] " + topics[f.topic.value] + (adv() && f.priority.value === "urgent" ? " (URGENT)" : "") + ": " + subj); fd.append("from_name", "donidonka.info tickets");
             fd.append("message", body(id)); fd.append("ticket_id", id); fd.append("topic", topics[f.topic.value]);
             if (adv()) { fd.append("reply_via", f.reply_via.value); ADV_KEYS.forEach((n) => { if (f[n] && !f[n].disabled && val(n)) fd.append(n, val(n)); }); }
@@ -117,10 +128,12 @@
                 log.push(now); store.set("dd-ticket-log", JSON.stringify(log));
                 const list = mine(); list.unshift({ id, subject: subj.slice(0, 60), at: new Date().toISOString().slice(0, 10) }); store.set("dd-tickets", JSON.stringify(list.slice(0, 20)));
                 store.del(draftKey); form.reset(); sync(); el("t-draft").textContent = ""; renderMine();
+                if (captcha) captcha.reset();
                 el("done-id").textContent = id; el("done-how").textContent = wasAdv && sentVia && sentVia !== "none" ? "i'll answer through " + sentVia + ", the way you picked." : wasAdv ? "you said no reply needed, so i won't write back unless i have to." : "";
                 form.hidden = true; const done = el("ticket-done"); done.hidden = false; done.focus();
                 window.ddToast("ticket sent", id, 5000);
             } catch (err) {
+                if (captcha) captcha.reset();
                 status(err.name === "AbortError" ? "that took too long. check your connection and try again. your message is still here." : "couldn't send it: " + err.message + ". your message is still here, so you can try again or copy it.");
             } finally { clearTimeout(timer); send.disabled = !enabled; send.textContent = "send ticket"; }
         });

@@ -10,12 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="extras.css">
-<script src="script.js" defer></script>
-<script src="config.js" defer></script>
-<script src="extras.js" defer></script>
-<script src="nav.js" defer></script>
+<link rel="stylesheet" href="style.css?v=20261217">
+<link rel="stylesheet" href="extras.css?v=20261217">
+<script src="script.js?v=20261217" defer></script>
+<script src="config.js?v=20261217" defer></script>
+<script src="extras.js?v=20261217" defer></script>
+<script src="nav.js?v=20261217" defer></script>
 <link rel="icon" type="image/png" href="assets/profile-rifle.png">
 <meta property="og:title" content="send a ticket — donidonka">
 <meta property="og:description" content="the full support ticket form for donidonka.info.">
@@ -229,6 +229,7 @@
       <p class="ddf-err" id="ddf-ok-e" role="alert"></p>
       <div class="ddf-hp" aria-hidden="true"><label>leave empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label><label><input type="checkbox" name="botcheck" tabindex="-1"> no</label></div>
       <details id="ddf-prev"><summary>see exactly what will be sent</summary><pre id="ddf-prev-pre"></pre></details>
+      <div class="ddf-field"><label>verification <span class="ddf-opt">required</span></label><div id="ddf-captcha" class="dd-captcha-wrap"></div><p class="ddf-err" id="ddf-cap-e" role="alert"></p></div>
       <div class="ddf-actions">
         <button type="submit" class="ddf-send" id="ddf-send">send ticket</button>
         <button type="button" id="ddf-copy">copy as text instead</button>
@@ -315,15 +316,26 @@
   $("ddf-copy-id").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("ddf-done-id").textContent); say("ticket id copied."); } catch {} });
   $("ddf-again").addEventListener("click", () => { $("ddf-done").hidden = true; form.hidden = false; f.subject_line.focus(); });
 
+  const captcha = (enabled && window.ddMountHCaptcha && $("ddf-captcha")) ? window.ddMountHCaptcha($("ddf-captcha")) : null;
+
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault(); if (!enabled) return; say("");
+    if ($("ddf-cap-e")) $("ddf-cap-e").textContent = "";
     const bad = validate(); if (bad) { bad.focus(); say("a few things need fixing first."); return; }
+    const capToken = captcha ? captcha.getToken() : "";
+    if (captcha && !capToken) {
+      if ($("ddf-cap-e")) $("ddf-cap-e").textContent = "complete the verification check first.";
+      say("complete the verification check first.");
+      $("ddf-captcha")?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (f.website.value || f.botcheck.checked) { say("couldn't send that. if you're a real person, reload the page and try again."); return; }
     if (Date.now() - opened < 2500) { say("that was quick. give it a second and try again."); return; }
     const now = Date.now(), log = (() => { try { return JSON.parse(store.get("ddf-log") || "[]"); } catch { return []; } })().filter((x) => now - x < 864e5);
     if (log.length && now - log[log.length - 1] < 60000) { say("wait " + Math.ceil((60000 - (now - log[log.length - 1])) / 1000) + "s before sending another one."); return; }
     if (log.length >= 5) { say("that's five tickets today already. try again tomorrow."); return; }
     const id = mkId(), fd = new FormData(); fd.append("access_key", key);
+    if (capToken) fd.append("h-captcha-response", capToken);
     fd.append("subject", "[" + id + "] " + TOPICS[topic()] + (f.priority.value === "urgent" ? " (URGENT)" : "") + ": " + val("subject_line"));
     fd.append("from_name", "donidonka.info tickets"); fd.append("message", asText(id));
     if (via() === "email") fd.append("email", val("reply_to"));
@@ -335,9 +347,11 @@
       let data = {}; try { data = await res.json(); } catch {}
       if (!(res.ok && data.success !== false && data.ok !== false)) throw new Error(typeof data.message === "string" ? data.message.slice(0, 140) : "the form service said no (" + res.status + ")");
       const sentVia = via(); log.push(now); store.set("ddf-log", JSON.stringify(log)); store.del(KEY); form.reset(); sync(); $("ddf-draft").textContent = "";
+      if (captcha) captcha.reset();
       $("ddf-done-id").textContent = id; $("ddf-done-how").textContent = sentVia === "none" ? "no reply needed, so i won't write back unless i have to." : "i'll reply through " + sentVia + ", the way you picked.";
       form.hidden = true; $("ddf-done").hidden = false; $("ddf-done").focus();
     } catch (err) {
+      if (captcha) captcha.reset();
       say(err.name === "AbortError" ? "that took too long. check your connection and try again. your message is still here." : "couldn't send it: " + err.message + ". your message is still here, so you can try again or copy it as text.");
     } finally { clearTimeout(to); btn.disabled = !enabled; btn.textContent = "send ticket"; }
   });

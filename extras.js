@@ -349,15 +349,15 @@
     function secretPages() {
         if (document.getElementById("lab-canvas")) {
             if (window.ddLabInit) window.ddLabInit();
-            else if (!document.querySelector("script[data-lab]")) { const s = document.createElement("script"); s.src = "lab.js"; s.dataset.lab = "1"; s.onload = () => window.ddLabInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-lab]")) { const s = document.createElement("script"); s.src = "lab.js?v=20261217"; s.dataset.lab = "1"; s.onload = () => window.ddLabInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("pad-canvas")) {
             if (window.ddPadInit) window.ddPadInit();
-            else if (!document.querySelector("script[data-pad]")) { const s = document.createElement("script"); s.src = "pad.js"; s.dataset.pad = "1"; s.onload = () => window.ddPadInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-pad]")) { const s = document.createElement("script"); s.src = "pad.js?v=20261217"; s.dataset.pad = "1"; s.onload = () => window.ddPadInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("ticket-form")) {
             if (window.ddTicketInit) window.ddTicketInit();
-            else if (!document.querySelector("script[data-ticket]")) { const s = document.createElement("script"); s.src = "ticket.js"; s.dataset.ticket = "1"; s.onload = () => window.ddTicketInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-ticket]")) { const s = document.createElement("script"); s.src = "ticket.js?v=20261217"; s.dataset.ticket = "1"; s.onload = () => window.ddTicketInit(); document.head.appendChild(s); }
         }
         const grid = document.querySelector(".stat-grid");
         if (grid && !grid.dataset.fx) {
@@ -659,7 +659,7 @@
     }
 
     function overhaulModal() {
-        const KEY = "dd-overhaul-seen", VERSION = "2026-12-v2";
+        const KEY = "dd-overhaul-seen", VERSION = "2026-12-v3";
         if (store.get(KEY) === VERSION || isClassic() || document.querySelector(".dd-update-modal")) return;
         const dlg = document.createElement("dialog");
         dlg.className = "dd-update-modal";
@@ -667,7 +667,7 @@
         dlg.innerHTML =
             '<p class="dd-modal-kicker">site update · dec 2026</p>' +
             '<h2 id="dd-modal-title">hey! big update just dropped.</h2>' +
-            '<p class="dd-modal-body">added snow with a toggle at the bottom, launched zerocoord v1.0, fixed the music visualizer, added a settings menu (press s) so you can switch back to the old version anytime, plus updated about, stats, and bug fixes.</p>' +
+            '<p class="dd-modal-body">new home layout with a ZeroCoord v1.0 showcase &amp; apk download, live github activity, ctrl+k quick jump, hcaptcha verification on contact forms, snow toggle, fixed music visualizer, and a settings menu (press s) to switch back to the classic version anytime.</p>' +
             '<div class="dd-modal-actions"><button type="button" class="primary-action" data-modal="updates">see what changed <span>→</span></button><button type="button" class="secondary-action" data-modal="close">got it</button></div>';
         document.body.appendChild(dlg);
         const closeIt = () => { store.set(KEY, VERSION); if (dlg.open) dlg.close(); };
@@ -894,6 +894,205 @@
         });
     }
 
-    window.ddInitFx = () => { track(); stars(); snow(); player(); page(); footerExtras(); faqInit(); stackInit(); zerocoordInit(); galleryFilter(); window.ddApplyLook(); window.ddApplyVersion(); settingsInit(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); homeStats(); revealPolish(); overhaulModal(); };
+    // Web3Forms explicit hCaptcha loader (works cleanly across SPA navigation)
+    const HC_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
+    const hcWaiters = [];
+    let hcState = "idle";
+    window.__ddHCaptchaReady = () => {
+        hcState = "ready";
+        while (hcWaiters.length) { const fn = hcWaiters.shift(); try { fn(true); } catch {} }
+    };
+    window.ddMountHCaptcha = (container) => {
+        if (!container) return { getToken: () => "", reset: () => {}, isReady: () => false };
+        let widgetId = null;
+        const mount = () => {
+            if (!window.hcaptcha || widgetId !== null || !container.isConnected) return;
+            container.textContent = "";
+            widgetId = window.hcaptcha.render(container, {
+                sitekey: HC_SITEKEY,
+                theme: "dark",
+                size: window.innerWidth < 380 ? "compact" : "normal"
+            });
+        };
+        const showErr = () => {
+            if (widgetId !== null || !container.isConnected) return;
+            container.textContent = "";
+            const p = document.createElement("p");
+            p.className = "dd-captcha-fallback";
+            p.textContent = "verification couldn't load (check adblocker or network). you can still copy your message below.";
+            container.appendChild(p);
+        };
+        if (window.hcaptcha && typeof window.hcaptcha.render === "function") {
+            hcState = "ready";
+            mount();
+        } else if (hcState === "error") {
+            showErr();
+        } else {
+            hcWaiters.push((ok) => ok ? mount() : showErr());
+            if (hcState === "idle") {
+                hcState = "loading";
+                const s = document.createElement("script");
+                s.src = "https://js.hcaptcha.com/1/api.js?recaptchacompat=off&render=explicit&onload=__ddHCaptchaReady";
+                s.async = true; s.defer = true;
+                s.onerror = () => {
+                    hcState = "error";
+                    while (hcWaiters.length) { const fn = hcWaiters.shift(); try { fn(false); } catch {} }
+                };
+                document.head.appendChild(s);
+            }
+        }
+        return {
+            getToken: () => (widgetId !== null && window.hcaptcha ? window.hcaptcha.getResponse(widgetId) : ""),
+            reset: () => { if (widgetId !== null && window.hcaptcha) { try { window.hcaptcha.reset(widgetId); } catch {} } },
+            isReady: () => widgetId !== null
+        };
+    };
+
+    // Ctrl+K Quick Jump Navigator
+    function jumpInit() {
+        let dlg = document.getElementById("dd-jump-modal");
+        if (!dlg) {
+            dlg = document.createElement("dialog");
+            dlg.id = "dd-jump-modal";
+            dlg.className = "dd-jump-modal";
+            dlg.setAttribute("aria-label", "quick jump");
+            dlg.innerHTML =
+                '<div class="dd-jump-head"><input id="dd-jump-input" type="search" placeholder="jump to a page or action..." autocomplete="off" aria-label="search pages and actions"><span class="dd-jump-esc">esc</span></div>' +
+                '<ul class="dd-jump-list" id="dd-jump-list" role="listbox"></ul>';
+            document.body.appendChild(dlg);
+
+            const input = dlg.querySelector("#dd-jump-input");
+            const list = dlg.querySelector("#dd-jump-list");
+            let visibleItems = [], activeIdx = 0;
+
+            const buildItems = () => {
+                const items = [
+                    { group: "page", label: "home", sub: "index.html", run: () => window.ddGo("index.html") },
+                    { group: "page", label: "projects", sub: "all projects & filters", run: () => window.ddGo("projects.html") },
+                    { group: "page", label: "zerocoord", sub: "android app · v1.0 apk", run: () => window.ddGo("zerocoord.html") },
+                    { group: "page", label: "gallery", sub: "visuals & artwork", run: () => window.ddGo("gallery.html") },
+                    { group: "page", label: "updates", sub: "site changelog", run: () => window.ddGo("updates.html") },
+                    { group: "page", label: "about", sub: "background & stack", run: () => window.ddGo("about.html") },
+                    { group: "page", label: "links", sub: "github, youtube, roblox", run: () => window.ddGo("links.html") },
+                    { group: "page", label: "contact", sub: "send a support ticket", run: () => window.ddGo("contact.html") },
+                    { group: "page", label: "full ticket form", sub: "extended ticket form", run: () => window.ddGo("ticket.html") },
+                    { group: "page", label: "faq", sub: "common questions", run: () => window.ddGo("faq.html") },
+                    { group: "page", label: "stack", sub: "tools used across projects", run: () => window.ddGo("stack.html") },
+                    { group: "page", label: "brand", sub: "colors, fonts & assets", run: () => window.ddGo("brand.html") },
+                    { group: "page", label: "privacy", sub: "what's stored & sent", run: () => window.ddGo("privacy.html") },
+                    { group: "page", label: "shortcuts", sub: "keyboard shortcuts", run: () => window.ddGo("keys.html") }
+                ];
+                found().forEach((id) => {
+                    const s = SECRETS[id];
+                    if (s) items.push({ group: "hidden", label: s.name, sub: s.href, run: () => window.ddGo(s.href) });
+                });
+                items.push(
+                    { group: "action", label: "toggle snow", sub: "on / off", run: () => window.ddSnowApi && window.ddSnowApi.setOn(!window.ddSnowApi.isOn()) },
+                    { group: "action", label: "play / pause music", sub: "moog city", run: () => { const a = document.getElementById("background-audio"); if (a) a.paused ? a.play().catch(() => {}) : a.pause(); } },
+                    { group: "action", label: "toggle music visualizer", sub: "expand or hide vis strip", run: () => document.querySelector(".music-vis-toggle")?.click() },
+                    { group: "action", label: "switch classic / new version", sub: "toggle oct 2026 look", run: () => { if (isClassic()) store.del("dd-version"); else store.set("dd-version", "classic"); window.ddApplyVersion(); } },
+                    { group: "action", label: "cycle accent color", sub: "gray / purple / ice / green", run: () => { const cur = store.get("dd-accent") || ACCENTS[0]; const next = ACCENTS[(ACCENTS.indexOf(cur) + 1) % ACCENTS.length]; if (next === ACCENTS[0]) store.del("dd-accent"); else store.set("dd-accent", next); window.ddApplyLook(); } },
+                    { group: "action", label: "open settings", sub: "shortcut: s", run: () => document.getElementById("dd-settings-btn")?.click() }
+                );
+                return items;
+            };
+
+            const render = () => {
+                const q = input.value.trim().toLowerCase();
+                visibleItems = buildItems().filter((it) => !q || (it.label + " " + it.sub + " " + it.group).toLowerCase().includes(q));
+                activeIdx = Math.min(activeIdx, Math.max(0, visibleItems.length - 1));
+                list.textContent = "";
+                if (!visibleItems.length) {
+                    const empty = document.createElement("li"); empty.className = "dd-jump-empty"; empty.textContent = "nothing matched that.";
+                    list.appendChild(empty); return;
+                }
+                visibleItems.forEach((it, idx) => {
+                    const li = document.createElement("li");
+                    li.setAttribute("role", "option");
+                    li.setAttribute("aria-selected", String(idx === activeIdx));
+                    li.className = idx === activeIdx ? "is-active" : "";
+                    const tag = document.createElement("span"); tag.className = "dd-jump-tag"; tag.textContent = it.group;
+                    const title = document.createElement("strong"); title.textContent = it.label;
+                    const sub = document.createElement("small"); sub.textContent = it.sub;
+                    li.append(tag, title, sub);
+                    li.addEventListener("click", () => { dlg.close(); it.run(); });
+                    list.appendChild(li);
+                });
+            };
+
+            const openJump = () => {
+                if (isClassic()) return;
+                input.value = ""; activeIdx = 0; render();
+                if (!dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } }
+                input.focus();
+            };
+
+            input.addEventListener("input", () => { activeIdx = 0; render(); });
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowDown") { e.preventDefault(); if (visibleItems.length) { activeIdx = (activeIdx + 1) % visibleItems.length; render(); } }
+                else if (e.key === "ArrowUp") { e.preventDefault(); if (visibleItems.length) { activeIdx = (activeIdx - 1 + visibleItems.length) % visibleItems.length; render(); } }
+                else if (e.key === "Enter" && visibleItems[activeIdx]) { e.preventDefault(); const fn = visibleItems[activeIdx].run; dlg.close(); fn(); }
+            });
+            dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+            document.addEventListener("keydown", (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !isClassic()) {
+                    e.preventDefault();
+                    if (dlg.open) dlg.close(); else openJump();
+                }
+            });
+            dlg._open = openJump;
+        }
+
+        const btn = document.getElementById("dd-jump-btn");
+        if (btn && !btn.dataset.fx) {
+            btn.dataset.fx = "1";
+            btn.addEventListener("click", () => dlg._open && dlg._open());
+        }
+    }
+
+    // Live GitHub recent repositories on home page (15 min cache, clean fallback)
+    async function githubLive() {
+        const box = document.getElementById("gh-recent");
+        if (!box || box.dataset.fx) return;
+        box.dataset.fx = "1";
+        const key = "dd-gh-recent-v1";
+        let repos = null;
+        try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 9e5) repos = c.d; } catch {}
+        try {
+            if (!repos) {
+                const res = await fetch("https://api.github.com/users/DoniDonka/repos?sort=pushed&per_page=8");
+                if (!res.ok) return;
+                const raw = await res.json();
+                repos = raw.filter((r) => !r.fork).slice(0, 6).map((r) => ({
+                    name: r.name, url: r.html_url, desc: r.description || "", lang: r.language || "", stars: r.stargazers_count || 0, pushed: r.pushed_at
+                }));
+                try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: repos })); } catch {}
+            }
+            if (!Array.isArray(repos) || !repos.length || !box.isConnected) return;
+            const rel = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+            const ago = (iso) => { const d = Math.round((new Date(iso) - Date.now()) / 864e5);
+                return Math.abs(d) < 1 ? "today" : Math.abs(d) < 60 ? rel.format(d, "day") : Math.abs(d) < 700 ? rel.format(Math.round(d / 30), "month") : rel.format(Math.round(d / 365), "year"); };
+            box.textContent = "";
+            repos.forEach((r) => {
+                const a = document.createElement("a");
+                a.className = "gh-card"; a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+                const top = document.createElement("div"); top.className = "gh-top";
+                const name = document.createElement("strong"); name.textContent = r.name;
+                const arrow = document.createElement("span"); arrow.textContent = "↗";
+                top.append(name, arrow);
+                const desc = document.createElement("p"); desc.textContent = r.desc || "public repository on github";
+                const meta = document.createElement("div"); meta.className = "gh-meta";
+                const parts = [];
+                if (r.lang) parts.push(r.lang.toLowerCase());
+                if (r.stars > 0) parts.push("★ " + r.stars);
+                if (r.pushed) parts.push("pushed " + ago(r.pushed));
+                meta.textContent = parts.join(" · ");
+                a.append(top, desc, meta);
+                box.appendChild(a);
+            });
+        } catch {}
+    }
+
+    window.ddInitFx = () => { track(); stars(); snow(); player(); page(); footerExtras(); faqInit(); stackInit(); zerocoordInit(); galleryFilter(); githubLive(); jumpInit(); window.ddApplyLook(); window.ddApplyVersion(); settingsInit(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); homeStats(); revealPolish(); overhaulModal(); };
     window.ddReady(window.ddInitFx);
 })();
