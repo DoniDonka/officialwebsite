@@ -1,54 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>projects — donidonka</title>
-<meta name="description" content="projects and things I've been working on.">
-<meta name="theme-color" content="#030405">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="extras.css">
-<script src="script.js" defer></script>
-<script src="config.js" defer></script>
-<script src="extras.js" defer></script>
-<script src="nav.js" defer></script>
-<link rel="icon" type="image/png" href="assets/profile-rifle.png">
-<meta property="og:title" content="projects — donidonka">
-<meta property="og:description" content="things donidonka has built: securetext, neurux, ck:rp tools and this site.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://donidonka.info/projects.html">
-<meta property="og:image" content="https://donidonka.info/assets/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#030405">
-<link rel="canonical" href="https://donidonka.info/projects.html">
-<script>try{if(!sessionStorage.getItem('dd-intro')){document.documentElement.classList.add('dd-intro');sessionStorage.setItem('dd-intro','1');setTimeout(function(){document.documentElement.classList.remove('dd-intro')},2400)}}catch(e){}</script>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
-<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z)}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>projects | donidonka</title>
+<meta name="description" content="donidonka. personal site.">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body><div class="site-shell">
-<header class="site-header">
-<a class="brand" href="index.html" aria-label="DoniDonka home"><span class="brand-mark">D/</span><span class="brand-name">DONIDONKA<span class="brand-cursor">_</span></span></a>
-<button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">menu <span aria-hidden="true">＋</span></button>
-<nav class="main-nav" id="main-navigation" aria-label="Main navigation">
-<a class="nav-link" href="index.html">home</a><a class="nav-link" href="projects.html">projects</a><a class="nav-link" href="links.html">links</a><a class="nav-link" href="about.html">about</a><a class="nav-link" href="gallery.html">gallery</a><a class="nav-link" href="updates.html">updates</a><a class="nav-link" href="contact.html">contact</a>
-</nav></header><main>
-<section class="page-hero"><div class="page-label">/ PROJECTS</div><h1>stuff i've been working on.</h1><p>here's some stuff i've worked on. a few things are still being built, so i'll update them when i get around to it.</p></section>
-<section class="page-content"><div class="project-tools" aria-label="filter projects"><label for="project-search">find a project</label><input id="project-search" type="search" placeholder="try python, web, windows..." autocomplete="off"><div class="project-filter-row"><button class="project-filter is-active" type="button" data-project-filter="all">all</button><button class="project-filter" type="button" data-project-filter="web">web</button><button class="project-filter" type="button" data-project-filter="python">python</button><button class="project-filter" type="button" data-project-filter="tools">tools</button><button class="project-sort" type="button" aria-pressed="false">sort: default</button></div><p class="filter-result" id="project-result" aria-live="polite">4 projects</p></div><div class="page-grid project-filter-grid">
-<a class="info-card project-filter-card" data-state="public" data-tags="web javascript firebase chat" href="https://github.com/DoniDonka/SecureText" target="_blank" rel="noopener noreferrer"><span class="card-meta">PROJECT / 01 · WEB</span><h2>securetext ↗</h2><p>a chat site with class approval, rules, and admin tools.</p><div class="project-tags"><span>javascript</span><span>firebase</span></div><span class="project-status">public repo on github</span></a>
-<a class="info-card project-filter-card" data-state="none" data-tags="python windows tools monitor" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer"><span class="card-meta">PROJECT / 02 · WINDOWS</span><h2>neurux ↗</h2><p>a windows system monitor / control center i'm building.</p><div class="project-tags"><span>python</span><span>pyqt6</span></div><span class="project-status">no public repo yet · this links to my github profile</span></a>
-<a class="info-card project-filter-card" data-state="private" data-tags="web tools api python" href="https://github.com/DoniDonka/websitestest" target="_blank" rel="noopener noreferrer"><span class="card-meta">PROJECT / 03 · TOOLS</span><h2>ck:rp tools ↗</h2><p>a blacklist site with an api behind it.</p><div class="project-tags"><span>fastapi</span><span>api</span></div><span class="project-status">repo isn't public right now</span></a>
-<a class="info-card project-filter-card" data-state="public" data-tags="web html css javascript" href="https://github.com/DoniDonka/officialwebsite" target="_blank" rel="noopener noreferrer"><span class="card-meta">PROJECT / 04 · THIS SITE</span><h2>donidonka.info ↗</h2><p>this site right here. still adding stuff to it.</p><div class="project-tags"><span>html</span><span>css</span><span>javascript</span></div><span class="project-status">public repo · you're looking at it</span></a>
-</div><p class="empty-filter-message" hidden>nothing matched that. try a different search.</p></section></main>
-<div class="music-player music-player-global" aria-label="background music player">
-<audio id="background-audio" preload="metadata" autoplay loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio>
-<button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button>
-<div class="music-details"><p class="music-eyebrow">music</p><p class="music-title">moog city <span>· slowed + reverb</span></p><p class="music-status" id="music-status" aria-live="polite">tap play if your browser blocks autoplay</p><div class="music-timeline"><span class="music-time" id="music-current-time">0:00</span><input class="music-seek" id="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="seek through music"><span class="music-time" id="music-duration">0:00</span></div></div>
-<label class="music-volume-control"><span class="visually-hidden">music volume</span><span class="volume-symbol" aria-hidden="true">volume</span><input id="music-volume" type="range" min="0" max="100" value="30" aria-label="music volume"></label></div><footer class="site-footer"><span class="footer-line"></span><a href="index.html" class="footer-domain">DONIDONKA.INFO</a><span class="footer-line"></span><p class="footer-note">made by donidonka · <a href="updates.html">site updates</a></p></footer></div></body></html>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="snow"></canvas>
+<header class="top">
+  <a class="logo" href="index.html">donidonka</a>
+  <nav class="main">
+    <a href="index.html">home</a>
+    <a href="projects.html">projects</a>
+    <a href="links.html">links</a>
+    <a href="gallery.html">gallery</a>
+    <a href="updates.html">updates</a>
+    <a href="apk.html">app</a>
+    <a href="about.html">about</a>
+    <a href="contact.html">contact</a>
+  </nav>
+</header>
+<main>
+  <h1 class="reveal">projects</h1>
+  <p class="reveal muted">things i've built. more added as i ship them.</p>
+  <div class="projects-list reveal">
+    <div class="project">
+      <h3><a href="https://securetext.example">SecureText</a></h3>
+      <div class="muted" style="font-size:12px">web / firebase</div>
+      <p>a private messaging app. focus on keeping things simple and safe.</p>
+    </div>
+    <div class="project">
+      <h3>Neurux</h3>
+      <div class="muted" style="font-size:12px">web</div>
+      <p>one of my ongoing web projects.</p>
+    </div>
+    <div class="project">
+      <h3>CK:RP tools</h3>
+      <div class="muted" style="font-size:12px">roblox / lua</div>
+      <p>helper tools and scripts for CK:RP.</p>
+    </div>
+    <div class="project">
+      <h3><a href="https://www.donidonka.info/">donidonka.info</a></h3>
+      <div class="muted" style="font-size:12px">web / html css js</div>
+      <p>this site. plain html, css and js, hosted on github pages.</p>
+    </div>
+    <div class="project">
+      <h3>DoniBot</h3>
+      <div class="muted" style="font-size:12px">python / discord.py</div>
+      <p>a discord bot with a big cog system.</p>
+    </div>
+    <div class="project">
+      <h3>Stress Your Bridge</h3>
+      <div class="muted" style="font-size:12px">roblox / physics</div>
+      <p>a bridge building physics game in roblox.</p>
+    </div>
+  
+    <div class="project">
+      <h3 class="muted">coming soon</h3><div class="muted" style="font-size:12px">placeholder</div>
+      <p class="muted">a new project is on the way.</p>
+    </div>
+  </div>
+</main>
+<footer class="bottom">
+  <div>
+    <span>&copy; <span id="year"></span> donidonka</span>
+    <a href="mailto:support@donidonka.info">support@donidonka.info</a>
+  </div>
+  <div id="player">
+    <button id="music-btn" type="button">music: play</button>
+    <button id="snow-btn" class="snow-toggle" type="button">snow: on</button>
+  </div>
+</footer>
+<div id="overhaul-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+  <div class="box">
+    <h2 id="popup-title">hey user!</h2>
+    <p>a massive overhaul on the website has been done. new pages, a snow effect, a cleaner layout and a whole lot more.</p>
+    <p class="muted" style="font-size:13px">check out the updates page to see what changed.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button id="popup-close" class="btn ghost" type="button">close</button>
+      <button id="popup-go" class="btn" type="button">see updates</button>
+    </div>
+  </div>
+</div>
+<audio id="bgm" loop preload="auto" src="assets/moog-city.mp3"></audio>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

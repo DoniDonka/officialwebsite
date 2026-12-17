@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>app | donidonka</title>
+<meta name="description" content="donidonka. personal site.">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<canvas id="starfield"></canvas>
+<canvas id="snow"></canvas>
+<header class="top">
+  <a class="logo" href="index.html">donidonka</a>
+  <nav class="main">
+    <a href="index.html">home</a>
+    <a href="projects.html">projects</a>
+    <a href="links.html">links</a>
+    <a href="gallery.html">gallery</a>
+    <a href="updates.html">updates</a>
+    <a href="apk.html">app</a>
+    <a href="about.html">about</a>
+    <a href="contact.html">contact</a>
+  </nav>
+</header>
+<main>
+  <h1 class="reveal">android app</h1>
+  <p class="reveal muted">latest build. the app checks the same version file, so updates come through automatically.</p>
+  <div id="apk-info" class="card reveal" style="margin-top:24px">
+    <div class="meta">latest version</div>
+    <h2 id="apk-version">checking...</h2>
+    <p id="apk-notes" class="muted"></p>
+    <a id="apk-link" class="btn" href="#">download apk</a>
+  </div>
+</main>
+<footer class="bottom">
+  <div>
+    <span>&copy; <span id="year"></span> donidonka</span>
+    <a href="mailto:support@donidonka.info">support@donidonka.info</a>
+  </div>
+  <div id="player">
+    <button id="music-btn" type="button">music: play</button>
+    <button id="snow-btn" class="snow-toggle" type="button">snow: on</button>
+  </div>
+</footer>
+<div id="overhaul-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+  <div class="box">
+    <h2 id="popup-title">hey user!</h2>
+    <p>a massive overhaul on the website has been done. new pages, a snow effect, a cleaner layout and a whole lot more.</p>
+    <p class="muted" style="font-size:13px">check out the updates page to see what changed.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button id="popup-close" class="btn ghost" type="button">close</button>
+      <button id="popup-go" class="btn" type="button">see updates</button>
+    </div>
+  </div>
+</div>
+<audio id="bgm" loop preload="auto" src="assets/moog-city.mp3"></audio>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

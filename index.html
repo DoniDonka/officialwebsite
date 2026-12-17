@@ -1,353 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>donidonka — personal site</title>
-    <meta name="description" content="the personal website of DoniDonka. Web development, Python, projects, and links.">
-    <meta name="theme-color" content="#030405">
-    <meta property="og:title" content="DoniDonka">
-    <meta property="og:description" content="Web development, Python, automation, and projects.">
-    <meta property="og:type" content="website">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="extras.css">
-    <script src="script.js" defer></script>
-<script src="config.js" defer></script>
-<script src="extras.js" defer></script>
-<script src="nav.js" defer></script>
-<link rel="icon" type="image/png" href="assets/profile-rifle.png">
-<meta property="og:title" content="donidonka — personal site">
-<meta property="og:description" content="donidonka — web dev, python and automation. just my corner of the internet.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://donidonka.info/">
-<meta property="og:image" content="https://donidonka.info/assets/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#030405">
-<link rel="canonical" href="https://donidonka.info/">
-<script>try{if(!sessionStorage.getItem('dd-intro')){document.documentElement.classList.add('dd-intro');sessionStorage.setItem('dd-intro','1');setTimeout(function(){document.documentElement.classList.remove('dd-intro')},2400)}}catch(e){}</script>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
-<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z)}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>home | donidonka</title>
+<meta name="description" content="donidonka. personal site.">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/style.css">
 </head>
-
 <body>
-    <!-- SVG icons -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true">
-        <symbol id="icon-arrow" viewBox="0 0 24 24">
-            <path d="M7 17 17 7M7 7h10v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" />
-        </symbol>
-
-        <symbol id="icon-github" viewBox="0 0 24 24">
-            <path fill="currentColor"
-                d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.67.08-.67 1.11.08 1.69 1.14 1.69 1.14.99 1.68 2.6 1.2 3.23.91.1-.72.39-1.2.71-1.47-2.48-.28-5.09-1.24-5.09-5.51 0-1.22.44-2.21 1.14-2.99-.12-.28-.49-1.42.11-2.95 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.12-1.44 3.05-1.14 3.05-1.14.6 1.53.23 2.67.11 2.95.71.78 1.14 1.77 1.14 2.99 0 4.28-2.61 5.22-5.1 5.5.4.34.76 1.02.76 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
-        </symbol>
-
-        <symbol id="icon-youtube" viewBox="0 0 24 24">
-            <path fill="currentColor"
-                d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.55 3.57 12 3.57 12 3.57s-7.55 0-9.4.51A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.85.51 9.4.51 9.4.51s7.55 0 9.4-.51a3 3 0 0 0 2.1-2.12A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8ZM9.55 15.57V8.43L15.82 12l-6.27 3.57Z" />
-        </symbol>
-
-        <symbol id="icon-gamepad" viewBox="0 0 24 24">
-            <path
-                d="M6.5 8h11a4.5 4.5 0 0 1 4.36 3.39l1 4A3 3 0 0 1 20 19h-.22a3 3 0 0 1-2.12-.88L15.9 16.36H8.1l-1.76 1.76A3 3 0 0 1 4.22 19H4a3 3 0 0 1-2.91-3.61l1-4A4.5 4.5 0 0 1 6.5 8Z"
-                fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-            <path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M19 14h.01" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" />
-        </symbol>
-
-        <symbol id="icon-code" viewBox="0 0 24 24">
-            <path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" fill="none" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round" />
-        </symbol>
-
-        <symbol id="icon-link" viewBox="0 0 24 24">
-            <path
-                d="M10 13.5a4.5 4.5 0 0 0 6.36 0l3-3A4.5 4.5 0 0 0 13 4.14l-1.72 1.72M14 10.5a4.5 4.5 0 0 0-6.36 0l-3 3A4.5 4.5 0 0 0 11 19.86l1.72-1.72"
-                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-        </symbol>
-    </svg>
-
-    <div class="site-shell">
-
-        <!-- Navigation -->
-        <header class="site-header">
-            <a class="brand" href="#home" aria-label="DoniDonka home">
-                <span class="brand-mark">D/</span>
-                <span class="brand-name">DONIDONKA<span class="brand-cursor">_</span></span>
-            </a>
-
-            <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">menu <span aria-hidden="true">＋</span></button>
-            <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
-                <a class="nav-link active" href="index.html">home</a>
-                <a class="nav-link" href="projects.html">projects</a>
-                <a class="nav-link" href="links.html">links</a>
-                <a class="nav-link" href="about.html">about</a>
-                <a class="nav-link" href="gallery.html">gallery</a>
-                <a class="nav-link" href="updates.html">updates</a>
-                <a class="nav-link" href="contact.html">contact</a>
-            </nav>
-        </header>
-
-        <main>
-            <!-- Main profile -->
-            <section class="hero" id="home">
-
-                <div class="terminal-panel terminal-left">
-                    <p><span class="terminal-prompt">&gt;</span> user: DoniDonka</p>
-                    <p><span class="terminal-prompt">&gt;</span> focus: web / python</p>
-                    <p><span class="terminal-prompt">&gt;</span> mode: building</p>
-                </div>
-
-                <div class="terminal-panel terminal-right">
-                    <p class="terminal-comment">// my site</p>
-                    <p class="terminal-comment">// still working on it</p>
-                    <p class="terminal-comment">// donidonka.info</p>
-                </div>
-
-                <div class="profile">
-                    <div class="avatar" aria-label="DoniDonka rifle profile picture">
-                        <img src="assets/profile-rifle.png" alt="DoniDonka rifle emblem" class="avatar-image">
-                    </div>
-
-                    <p class="eyebrow">just my corner of the internet</p>
-
-                    <h1>DoniDonka</h1>
-
-                    <p class="profile-subtitle">
-                        web dev <span>/</span> python <span>/</span> automation
-                    </p>
-
-                    <p class="profile-description">
-                        i make websites, python stuff, and whatever else i get into.
-                    </p>
-                    <div class="hero-actions">
-                        <a class="primary-action" href="#projects">see what i've made <span>↘</span></a>
-                        <a class="secondary-action" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer">github <span>↗</span></a>
-                    </div>
-
-                    <!-- Browsers block audible autoplay in many cases, so the track starts muted where allowed. -->
-                    <div class="music-player music-player-global" aria-label="background music player">
-                        <audio id="background-audio" preload="metadata" autoplay muted loop>
-                            <source src="assets/moog-city-light.mp3" type="audio/mpeg">
-                        </audio>
-
-                        <button class="music-play-button" id="music-play-button"
-                                type="button" aria-label="Play background music"
-                                aria-pressed="false">
-                            <span class="music-play-symbol" aria-hidden="true">▶</span>
-                        </button>
-
-                        <div class="music-details">
-                            <p class="music-eyebrow">music</p>
-                            <p class="music-title">moog city <span>· slowed + reverb</span></p>
-                            <p class="music-status" id="music-status" aria-live="polite">
-                                if it plays, it plays. browser autoplay can be weird.
-                            </p>
-
-                            <div class="music-timeline">
-                                <span class="music-time" id="music-current-time">0:00</span>
-                                <input class="music-seek" id="music-seek" type="range"
-                                       min="0" max="100" value="0" step="0.1"
-                                       aria-label="Seek through music">
-                                <span class="music-time" id="music-duration">0:00</span>
-                            </div>
-                        </div>
-
-                        <label class="music-volume-control">
-                            <span class="visually-hidden">Music volume</span>
-                            <span class="volume-symbol" aria-hidden="true">SOUND</span>
-                            <input id="music-volume" type="range" min="0" max="100"
-                                   value="30" aria-label="Music volume">
-                        </label>
-                    </div>
-
-                    <a class="scroll-cue" href="#links" aria-label="Explore links">
-                        <span></span>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Social and navigation cards -->
-            <section class="link-grid" id="links" aria-label="Links">
-
-                <a class="link-card" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer">
-                    <span class="card-icon">
-                        <svg>
-                            <use href="#icon-github"></use>
-                        </svg>
-                    </span>
-                    <span class="card-copy">
-                        <span class="card-title">GitHub</span>
-                        <span class="card-description">projects &amp; code</span>
-                    </span>
-                    <svg class="card-arrow">
-                        <use href="#icon-arrow"></use>
-                    </svg>
-                </a>
-
-                <a class="link-card" href="https://www.youtube.com/@schoolinformer177" target="_blank"
-                    rel="noopener noreferrer">
-                    <span class="card-icon">
-                        <svg>
-                            <use href="#icon-youtube"></use>
-                        </svg>
-                    </span>
-                    <span class="card-copy">
-                        <span class="card-title">YouTube</span>
-                        <span class="card-description">videos &amp; edits</span>
-                    </span>
-                    <svg class="card-arrow">
-                        <use href="#icon-arrow"></use>
-                    </svg>
-                </a>
-
-                <a class="link-card" href="https://www.roblox.com/search/users?keyword=DoniDonka" target="_blank"
-                    rel="noopener noreferrer">
-                    <span class="card-icon">
-                        <svg>
-                            <use href="#icon-gamepad"></use>
-                        </svg>
-                    </span>
-                    <span class="card-copy">
-                        <span class="card-title">Roblox</span>
-                        <span class="card-description">DoniDonka</span>
-                    </span>
-                    <svg class="card-arrow">
-                        <use href="#icon-arrow"></use>
-                    </svg>
-                </a>
-
-                <a class="link-card" href="#projects">
-                    <span class="card-icon">
-                        <svg>
-                            <use href="#icon-code"></use>
-                        </svg>
-                    </span>
-                    <span class="card-copy">
-                        <span class="card-title">Projects</span>
-                        <span class="card-description">things I've worked on</span>
-                    </span>
-                    <svg class="card-arrow">
-                        <use href="#icon-arrow"></use>
-                    </svg>
-                </a>
-
-                <a class="link-card" href="#about">
-                    <span class="card-icon">
-                        <svg>
-                            <use href="#icon-link"></use>
-                        </svg>
-                    </span>
-                    <span class="card-copy">
-                        <span class="card-title">About</span>
-                        <span class="card-description">a little about me</span>
-                    </span>
-                    <svg class="card-arrow">
-                        <use href="#icon-arrow"></use>
-                    </svg>
-                </a>
-
-            </section>
-
-            <section class="status-strip" aria-label="Current status">
-                <div class="status-item"><span class="status-label">local time</span><strong id="live-clock">--:--:--</strong></div>
-                <div class="status-item"><span class="status-label">your visits here</span><strong id="visit-counter">0</strong></div>
-                <div class="status-item"><span class="status-dot"></span><span>status</span><strong>building stuff</strong></div>
-                <div class="status-item"><span class="status-label">currently</span><strong>the internet</strong></div>
-                <div class="status-item"><span class="status-label">working on</span><strong>web / python</strong></div>
-                <div class="status-item"><span class="status-label">site</span><strong>donidonka.info</strong></div>
-            </section>
-
-            <section class="content-section" id="now">
-                <div class="section-heading"><span class="section-index">01</span><h2>what's here</h2><span class="section-line"></span></div>
-                <div class="quick-directory">
-                    <a href="projects.html"><span class="directory-number">01</span><span><strong>projects</strong><small>the stuff i've actually built</small></span><span class="directory-arrow">↗</span></a>
-                    <a href="gallery.html"><span class="directory-number">02</span><span><strong>gallery</strong><small>visuals and project shots</small></span><span class="directory-arrow">↗</span></a>
-                    <a href="updates.html"><span class="directory-number">03</span><span><strong>updates</strong><small>changes to the site</small></span><span class="directory-arrow">↗</span></a>
-                    <a href="links.html"><span class="directory-number">04</span><span><strong>links</strong><small>places to find me online</small></span><span class="directory-arrow">↗</span></a>
-                </div>
-            </section>
-
-            <!-- About -->
-            <section class="content-section" id="about">
-                <div class="section-heading">
-                    <span class="section-index">01</span>
-                    <h2>about</h2>
-                    <span class="section-line"></span>
-                </div>
-
-                <div class="about-panel">
-                    <p class="section-kicker">// what i'm usually doing</p>
-                    <p class="about-text">
-                        i spend a lot of time making stuff, breaking it, and trying to figure out why it broke.
-                        mostly web dev, python, and little projects that start as an idea and somehow turn into
-                        a whole thing. this site is where i keep the stuff i've made and the links i actually use.
-                    </p>
-                    <div class="tag-list" aria-label="Interests">
-                        <span class="tag">web development</span><span class="tag">python</span><span class="tag">automation</span><span class="tag">roblox</span><span class="tag">aviation</span><span class="tag">video edits</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Projects -->
-            <section class="content-section" id="projects">
-                <div class="section-heading">
-                    <span class="section-index">02</span>
-                    <h2>projects</h2>
-                    <span class="section-line"></span>
-                </div>
-
-                <div class="project-grid">
-                    <a class="project-card" href="https://github.com/DoniDonka/SecureText" target="_blank" rel="noopener noreferrer">
-                        <div class="project-card-top"><span class="project-number">PROJECT / 01</span><span class="project-open">↗</span></div>
-                        <div class="project-glyph">ST<span>.</span></div>
-                        <h3>SecureText</h3>
-                        <p>a chat site with class rooms, an approval step, rules, and admin controls. built around keeping things simple and private.</p>
-                        <div class="project-tags"><span>firebase</span><span>javascript</span><span>web</span></div>
-                    </a>
-                    <a class="project-card" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer">
-                        <div class="project-card-top"><span class="project-number">PROJECT / 02</span><span class="project-open">↗</span></div>
-                        <div class="project-glyph">NX<span>.</span></div>
-                        <h3>Neurux</h3>
-                        <p>a windows desktop concept for checking system stats and keeping useful controls in one place.</p>
-                        <div class="project-tags"><span>python</span><span>pyqt6</span><span>windows</span></div>
-                    </a>
-                    <a class="project-card" href="https://github.com/DoniDonka/websitestest" target="_blank" rel="noopener noreferrer">
-                        <div class="project-card-top"><span class="project-number">PROJECT / 03</span><span class="project-open">↗</span></div>
-                        <div class="project-glyph">CK<span>.</span></div>
-                        <h3>CK:RP tools</h3>
-                        <p>a small web interface and api for looking up player records and blacklist details.</p>
-                        <div class="project-tags"><span>fastapi</span><span>api</span><span>web</span></div>
-                    </a>
-                </div>
-            </section>
-        </main>
-
-        <!-- Footer -->
-        <footer class="site-footer">
-            <span class="footer-line"></span>
-            <a href="#home" class="footer-domain">DONIDONKA.INFO</a>
-            <span class="footer-line"></span>
-
-            <p class="footer-note">
-                made by donidonka · <a href="updates.html">site updates</a> · <a href="contact.html">contact</a>
-            </p>
-        </footer>
-
+<canvas id="starfield"></canvas>
+<canvas id="snow"></canvas>
+<header class="top">
+  <a class="logo" href="index.html">donidonka</a>
+  <nav class="main">
+    <a href="index.html">home</a>
+    <a href="projects.html">projects</a>
+    <a href="links.html">links</a>
+    <a href="gallery.html">gallery</a>
+    <a href="updates.html">updates</a>
+    <a href="apk.html">app</a>
+    <a href="about.html">about</a>
+    <a href="contact.html">contact</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="tag">donidonka.info</div>
+    <h1 class="blink">hey, i'm doni</h1>
+    <p>i build things for the web, for roblox, for discord and for android. this is where i keep the stuff i'm working on, the things i've shipped, and the things i'm figuring out.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px">
+      <a class="btn" href="projects.html">see projects</a>
+      <a class="btn ghost" href="contact.html">open a ticket</a>
     </div>
+  </section>
+  <section class="reveal">
+    <h2>by the numbers</h2>
+    <div class="stats-grid">
+      <div class="stat"><div class="num" data-count="25" data-suffix="+">0</div><div class="label">projects shipped</div></div>
+      <div class="stat"><div class="num" data-count="6" data-suffix="+">0</div><div class="label">years coding</div></div>
+      <div class="stat"><div class="num" data-count="5">0</div><div class="label">languages spoken</div></div>
+      <div class="stat"><div class="num" data-count="5" data-suffix="+">0</div><div class="label">platforms</div></div>
+    </div>
+  </section>
+  <section class="reveal">
+    <h2>what's here</h2>
+    <div class="grid">
+      <a class="card" href="projects.html"><h3>projects</h3><p class="muted">the things i've built, with links and notes.</p></a>
+      <a class="card" href="links.html"><h3>links</h3><p class="muted">where to find me around the internet.</p></a>
+      <a class="card" href="gallery.html"><h3>gallery</h3><p class="muted">screens, renders and random stuff.</p></a>
+      <a class="card" href="apk.html"><h3>android app</h3><p class="muted">latest build, release notes and download.</p></a>
+    </div>
+  </section>
+  <section class="reveal" style="margin-top:56px">
+    <h2>latest</h2>
+    <div class="timeline">
+      <div class="item"><div class="date">dec 2026</div><p>full site overhaul. new layout, snow, animations and more pages.</p></div>
+      <div class="item"><div class="date">nov 2026</div><p>android app in kotlin started.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="bottom">
+  <div>
+    <span>&copy; <span id="year"></span> donidonka</span>
+    <a href="mailto:support@donidonka.info">support@donidonka.info</a>
+  </div>
+  <div id="player">
+    <button id="music-btn" type="button">music: play</button>
+    <button id="snow-btn" class="snow-toggle" type="button">snow: on</button>
+  </div>
+</footer>
+<div id="overhaul-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+  <div class="box">
+    <h2 id="popup-title">hey user!</h2>
+    <p>a massive overhaul on the website has been done. new pages, a snow effect, a cleaner layout and a whole lot more.</p>
+    <p class="muted" style="font-size:13px">check out the updates page to see what changed.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button id="popup-close" class="btn ghost" type="button">close</button>
+      <button id="popup-go" class="btn" type="button">see updates</button>
+    </div>
+  </div>
+</div>
+<audio id="bgm" loop preload="auto" src="assets/moog-city.mp3"></audio>
+<script src="assets/js/app.js"></script>
 </body>
-
 </html>
