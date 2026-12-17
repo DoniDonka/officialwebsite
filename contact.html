@@ -1,74 +1,91 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>contact | donidonka</title>
-<meta name="description" content="donidonka. personal site.">
-<link rel="icon" href="assets/img/favicon.png">
-<link rel="stylesheet" href="assets/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>contact — donidonka</title>
+<meta name="description" content="ways to reach out about projects and other stuff.">
+<meta name="theme-color" content="#030405">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<script src="script.js" defer></script>
+<script src="config.js" defer></script>
+<script src="extras.js" defer></script>
+<script src="nav.js" defer></script>
+<link rel="icon" type="image/png" href="assets/profile-rifle.png">
+<meta property="og:title" content="contact — donidonka">
+<meta property="og:description" content="how to reach donidonka.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://donidonka.info/contact.html">
+<meta property="og:image" content="https://donidonka.info/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#030405">
+<link rel="canonical" href="https://donidonka.info/contact.html">
+<script>try{if(!sessionStorage.getItem('dd-intro')){document.documentElement.classList.add('dd-intro');sessionStorage.setItem('dd-intro','1');setTimeout(function(){document.documentElement.classList.remove('dd-intro')},2400)}}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
+<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z)}catch(e){}</script>
 </head>
-<body>
-<canvas id="starfield"></canvas>
-<canvas id="snow"></canvas>
-<header class="top">
-  <a class="logo" href="index.html">donidonka</a>
-  <nav class="main">
-    <a href="index.html">home</a>
-    <a href="projects.html">projects</a>
-    <a href="links.html">links</a>
-    <a href="gallery.html">gallery</a>
-    <a href="updates.html">updates</a>
-    <a href="apk.html">app</a>
-    <a href="about.html">about</a>
-    <a href="contact.html">contact</a>
-  </nav>
-</header>
-<main>
-  <h1 class="reveal">open a ticket</h1>
-  <p class="reveal muted">every message becomes a ticket. you'll get a reply at the email you put in.</p>
-  <div class="ticket-box reveal">ticket <span id="ticket-id" class="ticket-id">DD-------</span> / status: <span>open</span></div>
-  <form id="ticket-form" class="ticket reveal" novalidate>
-    <input type="hidden" name="access_key" value="4595e5e8-2fdb-4b9f-a4ba-a647770fe688">
-    <input type="hidden" name="redirect" value="">
-    <label for="t-name">name</label>
-    <input id="t-name" name="name" required>
-    <label for="t-email">email</label>
-    <input id="t-email" name="email" type="email" required>
-    <label for="t-type">type</label>
-    <select id="t-type" name="type">
-      <option>question</option><option>bug</option><option>feedback</option><option>other</option>
-    </select>
-    <label for="t-subject">subject</label>
-    <input id="t-subject" name="subject" required>
-    <label for="t-msg">message</label>
-    <textarea id="t-msg" name="message" rows="6" required></textarea>
-    <div style="margin-top:20px"><button class="btn" type="submit">submit ticket</button></div>
-    <p id="ticket-status" class="muted" style="margin-top:14px;font-size:13px"></p>
-  </form>
-</main>
-<footer class="bottom">
-  <div>
-    <span>&copy; <span id="year"></span> donidonka</span>
-    <a href="mailto:support@donidonka.info">support@donidonka.info</a>
-  </div>
-  <div id="player">
-    <button id="music-btn" type="button">music: play</button>
-    <button id="snow-btn" class="snow-toggle" type="button">snow: on</button>
-  </div>
-</footer>
-<div id="overhaul-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
-  <div class="box">
-    <h2 id="popup-title">hey user!</h2>
-    <p>a massive overhaul on the website has been done. new pages, a snow effect, a cleaner layout and a whole lot more.</p>
-    <p class="muted" style="font-size:13px">check out the updates page to see what changed.</p>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
-      <button id="popup-close" class="btn ghost" type="button">close</button>
-      <button id="popup-go" class="btn" type="button">see updates</button>
-    </div>
-  </div>
+<body><div class="site-shell">
+<header class="site-header">
+<a class="brand" href="index.html" aria-label="DoniDonka home"><span class="brand-mark">D/</span><span class="brand-name">DONIDONKA<span class="brand-cursor">_</span></span></a>
+<button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">menu <span aria-hidden="true">＋</span></button>
+<nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+<a class="nav-link" href="index.html">home</a><a class="nav-link" href="projects.html">projects</a><a class="nav-link" href="links.html">links</a><a class="nav-link" href="about.html">about</a><a class="nav-link" href="gallery.html">gallery</a><a class="nav-link" href="updates.html">updates</a><a class="nav-link" href="contact.html">contact</a>
+</nav></header><main>
+<section class="page-hero"><div class="page-label">/ CONTACT</div><h1>got something to tell me?</h1><p>send me a ticket below, or find me on github. a bug on the site, a question about a project, or just saying hi all work.</p><a class="contact-link" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer">open my github <span>↗</span></a></section>
+<section class="page-content"><div class="about-panel ticket-panel"><p class="section-kicker">// send a ticket</p>
+<p class="ticket-off" id="ticket-off" hidden>this form isn't switched on yet, so it can't send anything. until it is, github is the way to reach me. you can still write your message and copy it.</p>
+<div id="ticket-done" tabindex="-1" hidden><p class="about-text">got it. your ticket id is <code id="done-id"></code>. it landed in my email. if you left a way to reply, that's how i'll answer.</p><p class="ticket-note" id="done-how"></p><div class="lab-controls"><button type="button" id="done-copy">copy ticket id</button><button type="button" id="done-again">send another</button></div></div>
+<form id="ticket-form" novalidate autocomplete="off">
+<div class="adv-toggle"><button type="button" id="t-adv" aria-pressed="false" aria-expanded="false" aria-controls="t-adv-box">advanced mode</button><span id="t-adv-note">more options: where to reply, urgency, bug details and more. there's also the <a href="ticket.html">full-page form</a>.</span></div>
+<div id="t-adv-box" class="adv-box" hidden>
+<p class="adv-title">// advanced</p>
+<div class="field-row"><div class="field"><label for="t-prio">how urgent is it</label><select id="t-prio" name="priority"><option value="low">no rush</option><option value="normal" selected>normal</option><option value="urgent">something's broken right now</option></select></div>
+<div class="field"><label for="t-via">where should i reply?</label><select id="t-via" name="reply_via"><option value="email">email</option><option value="discord">discord</option><option value="github">github</option><option value="roblox">roblox</option><option value="youtube">youtube</option><option value="none">no reply needed</option></select></div></div>
+<div class="field-row"><div class="field"><label for="t-lang">language i should reply in</label><select id="t-lang" name="reply_language"><option>English</option><option>Русский (Russian)</option><option>O‘zbekcha (Uzbek)</option><option>Тоҷикӣ (Tajik)</option><option>something else, i'll say in the message</option></select></div>
+<div class="field"><label for="t-when">best time to reach you</label><select id="t-when" name="best_time"><option>anytime</option><option>mornings</option><option>afternoons</option><option>evenings</option><option>weekends</option></select></div></div>
+<p class="ticket-note" style="margin:6px 0 0">your timezone, so i know when you're awake: <span id="t-tz">…</span></p>
 </div>
-<audio id="bgm" loop preload="auto" src="assets/moog-city.mp3"></audio>
-<script src="assets/js/app.js"></script>
-</body>
-</html>
+<div class="field"><label for="t-topic">what's it about</label><select id="t-topic" name="topic"><option value="bug">a bug on the site</option><option value="question">a question about a project</option><option value="idea">an idea, or something to work on together</option><option value="other">something else</option></select></div>
+<div class="field"><label for="t-subject">subject</label><input id="t-subject" name="subject" maxlength="80" required aria-describedby="err-subject"><p class="field-err" id="err-subject" role="alert"></p></div>
+<div class="field"><label for="t-message">message</label><textarea id="t-message" name="message" rows="7" maxlength="2000" required aria-describedby="err-message t-count"></textarea><p class="field-meta"><span id="t-count">0 / 2000</span><span id="t-draft"></span></p><p class="field-err" id="err-message" role="alert"></p></div>
+<div class="field" id="t-reply-wrap"><label for="t-reply" id="t-reply-l">how can i reply? <span class="opt" id="t-reply-opt">(optional)</span></label><input id="t-reply" name="reply" maxlength="120" placeholder="an email, or a discord / github name" aria-describedby="err-reply"><p class="field-err" id="err-reply" role="alert"></p></div>
+<div id="t-adv-more" class="adv-box" hidden>
+<div class="adv-group" data-for="question idea" hidden><div class="field"><label for="t-proj">which project</label><select id="t-proj" name="project"><option>SecureText</option><option>Neurux</option><option>CK:RP tools</option><option>donidonka.info</option><option>none of these / general</option></select></div></div>
+<div class="adv-group" data-for="bug" hidden>
+<div class="field"><label for="t-page">where did it happen <span class="opt">(page or link)</span></label><input type="url" id="t-page" name="page_affected" maxlength="300" placeholder="https://donidonka.info/…"></div>
+<div class="field"><label for="t-steps">how do i make it happen again</label><textarea id="t-steps" name="steps_to_reproduce" maxlength="1500" rows="4" style="min-height:90px" placeholder="1. open…&#10;2. click…"></textarea></div>
+<div class="field-row"><div class="field"><label for="t-exp">what you expected</label><textarea id="t-exp" name="expected" maxlength="600" rows="3" style="min-height:70px"></textarea></div>
+<div class="field"><label for="t-act">what actually happened</label><textarea id="t-act" name="actual" maxlength="600" rows="3" style="min-height:70px"></textarea></div></div>
+<div class="field-row"><div class="field"><label for="t-freq">how often</label><select id="t-freq" name="how_often"><option>every time</option><option>sometimes</option><option>it happened once</option></select></div>
+<div class="field"><label for="t-dev">what you're on</label><select id="t-dev" name="device_type"><option>desktop</option><option>laptop</option><option>phone</option><option>tablet</option></select></div></div></div>
+<div class="adv-group" data-for="idea" hidden>
+<div class="field"><label for="t-idea">what do you want to build</label><textarea id="t-idea" name="the_idea" maxlength="1200" rows="3" style="min-height:90px"></textarea></div>
+<div class="field-row"><div class="field"><label for="t-time">rough timeline</label><select id="t-time" name="timeline"><option>no deadline</option><option>a few weeks</option><option>a month or two</option><option>it's urgent</option></select></div>
+<div class="field"><label for="t-role">what you'd want from me</label><select id="t-role" name="what_they_want"><option>advice</option><option>to build it together</option><option>to hire / commission it</option><option>not sure yet</option></select></div></div></div>
+<div class="field"><label for="t-link">a link that helps <span class="opt">(screenshot, video, repo, optional)</span></label><input type="url" id="t-link" name="helpful_link" maxlength="300" placeholder="https://…"></div>
+<details class="adv-preview"><summary>see exactly what will be sent</summary><pre id="t-prev-pre"></pre></details>
+</div>
+<label class="check"><input type="checkbox" name="include_tech" checked><span>include my browser and screen size, so i can reproduce bugs</span></label>
+<p class="field-from" id="ticket-from"></p>
+<div class="hp" aria-hidden="true"><label>leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<p class="ticket-privacy">sending this passes your message through a form service that emails it to me. nothing else is collected.</p>
+<div class="lab-controls"><button type="submit" id="t-send">send ticket</button><button type="button" id="t-copy">copy my message instead</button></div>
+<p class="ticket-status" id="ticket-status" role="status" aria-live="polite"></p>
+</form></div></section>
+<section class="page-content" id="ticket-mine" hidden><div class="about-panel"><p class="section-kicker">// tickets you've sent from this browser</p><ul class="ticket-list" id="ticket-list"></ul><p class="ticket-note">i can't show replies here since the site has no inbox. replies go to whatever you put under "how can i reply".</p></div></section>
+<section class="page-content"><div class="page-label">/ COPY IT</div><div class="copy-stack"><div class="copy-box" data-copy="https://github.com/DoniDonka"><span class="copy-label">github</span><code>https://github.com/DoniDonka</code></div></div></section>
+<section class="page-content"><div class="about-panel"><p class="section-kicker">// quick note</p><p class="about-text">i don't show my email on here. tickets reach me by email anyway, and github works too. my other links are <a href="links.html">here</a>.</p></div></section></main>
+<div class="music-player music-player-global" aria-label="background music player">
+<audio id="background-audio" preload="metadata" autoplay loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio>
+<button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button>
+<div class="music-details"><p class="music-eyebrow">music</p><p class="music-title">moog city <span>· slowed + reverb</span></p><p class="music-status" id="music-status" aria-live="polite">tap play if your browser blocks autoplay</p><div class="music-timeline"><span class="music-time" id="music-current-time">0:00</span><input class="music-seek" id="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="seek through music"><span class="music-time" id="music-duration">0:00</span></div></div>
+<label class="music-volume-control"><span class="visually-hidden">music volume</span><span class="volume-symbol" aria-hidden="true">volume</span><input id="music-volume" type="range" min="0" max="100" value="30" aria-label="music volume"></label></div><footer class="site-footer"><span class="footer-line"></span><a href="index.html" class="footer-domain">DONIDONKA.INFO</a><span class="footer-line"></span><p class="footer-note">made by donidonka · <a href="updates.html">site updates</a></p></footer></div></body></html>

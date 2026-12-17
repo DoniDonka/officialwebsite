@@ -403,6 +403,54 @@
         requestAnimationFrame(() => { document.documentElement.style.setProperty("--wm", Math.min(scrollY * 0.04, 36) + "px"); document.documentElement.style.setProperty("--sy", scrollY + "px"); document.documentElement.style.setProperty("--prog", Math.min(100, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) * 100)).toFixed(1)); wmTick = false; });
     }, { passive: true });
 
-    window.ddInitFx = () => { track(); stars(); player(); page(); footerExtras(); faqInit(); stackInit(); window.ddApplyLook(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); };
+    // snow: a light canvas overlay, off by default on reduced-motion, toggle saved per device
+    function snow() {
+        if (document.querySelector(".dd-snow")) return;
+        const c = document.createElement("canvas"); c.className = "dd-snow"; c.setAttribute("aria-hidden", "true");
+        document.body.appendChild(c);
+        const ctx = c.getContext("2d");
+        let flakes = [], raf = 0, on = store.get("dd-snow") !== "off";
+        const resize = () => { c.width = innerWidth; c.height = innerHeight; };
+        const spawn = (anywhere) => ({ x: Math.random() * c.width, y: anywhere ? Math.random() * c.height : -8,
+            r: Math.random() * 2 + .6, v: Math.random() * .7 + .25, a: Math.random() * .5 + .2, p: Math.random() * 6 });
+        resize(); addEventListener("resize", resize);
+        const count = Math.min(110, Math.round(innerWidth / 12));
+        flakes = Array.from({ length: count }, () => spawn(true));
+        const tick = () => {
+            if (!on) return;
+            ctx.clearRect(0, 0, c.width, c.height);
+            for (const f of flakes) {
+                f.y += f.v; f.x += Math.sin(f.y / 42 + f.p) * .35;
+                if (f.y > c.height + 6) Object.assign(f, spawn(false));
+                ctx.globalAlpha = f.a; ctx.fillStyle = "#e8e8e8";
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+            }
+            raf = requestAnimationFrame(tick);
+        };
+        const setOn = (v) => {
+            on = v; store.set("dd-snow", v ? "on" : "off"); c.style.display = v ? "block" : "none";
+            const btn = document.querySelector(".dd-snow-toggle"); if (btn) btn.textContent = v ? "snow: on" : "snow: off";
+            if (v) tick(); else cancelAnimationFrame(raf);
+        };
+        c.style.display = on ? "block" : "none";
+        if (on && !prefersLess()) tick();
+        const footer = document.querySelector(".site-footer");
+        if (footer && !footer.querySelector(".dd-snow-toggle")) {
+            const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-snow-toggle";
+            btn.textContent = on ? "snow: on" : "snow: off";
+            btn.addEventListener("click", () => setOn(!on));
+            footer.appendChild(btn);
+        }
+    }
+
+    // one-time toast announcing the overhaul, reusing the existing toast system (no new popup UI)
+    function overhaulAnnounce() {
+        const KEY = "dd-overhaul-seen", VERSION = "2026-12";
+        if (store.get(KEY) === VERSION) return;
+        store.set(KEY, VERSION);
+        setTimeout(() => window.ddToast("hey, check this out", "a bunch of updates just went live. see what changed.", 6000, "updates.html"), 1600);
+    }
+
+    window.ddInitFx = () => { track(); stars(); snow(); player(); page(); footerExtras(); faqInit(); stackInit(); window.ddApplyLook(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); overhaulAnnounce(); };
     window.ddReady(window.ddInitFx);
 })();
