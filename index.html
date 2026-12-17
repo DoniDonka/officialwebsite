@@ -39,7 +39,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
-<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z)}catch(e){}</script>
+<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z);var v=localStorage.getItem('dd-version');if(v==='classic')document.documentElement.dataset.version='classic'}catch(e){}</script>
 </head>
 
 <body>
@@ -140,7 +140,7 @@
 
                     <!-- Browsers block audible autoplay in many cases, so the track starts muted where allowed. -->
                     <div class="music-player music-player-global" aria-label="background music player">
-                        <audio id="background-audio" preload="metadata" autoplay muted loop>
+                        <audio id="background-audio" preload="metadata" autoplay loop>
                             <source src="assets/moog-city-light.mp3" type="audio/mpeg">
                         </audio>
 
@@ -281,10 +281,20 @@
                 </div>
             </section>
 
+            <section class="content-section v2-only" id="numbers">
+                <div class="section-heading"><span class="section-index">02</span><h2>by the numbers</h2><span class="section-line"></span></div>
+                <div class="home-stats-grid">
+                    <div class="home-stat"><span class="home-stat-num" data-count="25" data-suffix="+">25+</span><span class="home-stat-label">projects shipped</span><span class="home-stat-sub">web, tools, scripts &amp; experiments</span></div>
+                    <div class="home-stat"><span class="home-stat-num" data-count="6" data-suffix="+">6+</span><span class="home-stat-label">years coding</span><span class="home-stat-sub">building, breaking, fixing</span></div>
+                    <div class="home-stat"><span class="home-stat-num" data-count="5" data-suffix="">5</span><span class="home-stat-label">languages spoken</span><span class="home-stat-sub">en · ru · uz · tg · de</span></div>
+                    <div class="home-stat"><span class="home-stat-num" data-count="5" data-suffix="+">5+</span><span class="home-stat-label">platforms</span><span class="home-stat-sub">web · roblox · python · android · discord</span></div>
+                </div>
+            </section>
+
             <!-- About -->
             <section class="content-section" id="about">
                 <div class="section-heading">
-                    <span class="section-index">01</span>
+                    <span class="section-index">03</span>
                     <h2>about</h2>
                     <span class="section-line"></span>
                 </div>
@@ -292,6 +302,7 @@
                 <div class="about-panel">
                     <p class="section-kicker">// what i'm usually doing</p>
                     <p class="about-text">
+                        i grew up in uzbekistan and moved to the us, and i've been building things ever since.
                         i spend a lot of time making stuff, breaking it, and trying to figure out why it broke.
                         mostly web dev, python, and little projects that start as an idea and somehow turn into
                         a whole thing. this site is where i keep the stuff i've made and the links i actually use.
@@ -305,7 +316,7 @@
             <!-- Projects -->
             <section class="content-section" id="projects">
                 <div class="section-heading">
-                    <span class="section-index">02</span>
+                    <span class="section-index">04</span>
                     <h2>projects</h2>
                     <span class="section-line"></span>
                 </div>

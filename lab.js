@@ -28,20 +28,22 @@
         const avg = (d, a, b) => { let s = 0; for (let i = a; i < b; i++) s += d[i]; return s / (b - a) / 255; };
 
         function frame() {
-            const an = window.ddAnalyser, live = an && !document.querySelector("audio").paused;
+            if (window.ddAudioCtx && window.ddAudioCtx.state === "suspended") window.ddAudioCtx.resume().catch(() => {});
+            const an = window.ddAnalyser, au = document.querySelector("audio"), live = an && au && !au.paused;
+            const volBoost = (!au || au.muted || au.volume <= 0) ? 0 : Math.min(2.8, 1 / Math.max(0.2, au.volume));
             let d = null; if (an) { d = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(d); }
             say(!an ? "press play, or click anywhere, so the audio can be read." : !live ? "paused. press play (or k) to see it move." : "");
-            const bass = d ? avg(d, 1, 6) : 0;
+            const bass = d ? Math.min(1, avg(d, 1, 6) * volBoost) : 0;
             g.fillStyle = "rgba(4,4,4,.32)"; g.fillRect(0, 0, w, h);
             if (mode === "bars") {
                 const n = 64, half = n / 2, bw = w / n;   // low notes in the middle, highs toward the edges
                 for (let i = 0; i < half; i++) {
-                    const bi = Math.min(110, Math.floor(Math.pow(i / half, 1.8) * 90) + 1), v = d ? Math.min(1, Math.pow(d[bi] / 255, 0.9) * 1.15) : 0.02, bh = Math.max(2, v * h * 0.85), c = 110 + Math.round(v * 140);
+                    const bi = Math.min(110, Math.floor(Math.pow(i / half, 1.8) * 90) + 1), v = d ? Math.min(1, Math.pow((d[bi] / 255) * volBoost, 0.9) * 1.15) : 0.02, bh = Math.max(2, v * h * 0.85), c = 110 + Math.round(v * 140);
                     g.fillStyle = `rgb(${c},${c},${c})`; g.fillRect((half + i) * bw + 1, (h - bh) / 2, bw - 2, bh); g.fillRect((half - 1 - i) * bw + 1, (h - bh) / 2, bw - 2, bh);
                 }
             } else if (mode === "rings") {
                 const cx = w / 2, cy = h / 2, base = Math.min(w, h) / 26;
-                for (let i = 0; i < 12; i++) { const v = d ? d[i * 3 + 1] / 255 : 0; g.beginPath(); g.arc(cx, cy, (i + 1) * base + v * 26, 0, 6.2832);
+                for (let i = 0; i < 12; i++) { const v = d ? Math.min(1, (d[i * 3 + 1] / 255) * volBoost) : 0; g.beginPath(); g.arc(cx, cy, (i + 1) * base + v * 26, 0, 6.2832);
                     g.strokeStyle = `rgba(210,210,210,${0.12 + v * 0.6})`; g.lineWidth = 1 + v * 2; g.stroke(); }
             } else {
                 const cx = w / 2 + mx * w * 0.08, cy = h / 2 + my * h * 0.08, speed = 0.004 + bass * 0.03 + boost * 0.05; boost *= 0.94;

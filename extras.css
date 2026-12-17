@@ -343,3 +343,82 @@ html[data-accent] .adv-box { border-left-color:var(--dd-accent); }
 .adv-preview summary { padding:10px 14px; color:#a8a8a8; font-size:12px; cursor:pointer; }
 .adv-preview pre { margin:0; padding:2px 14px 14px; color:#a8a8a8; font:inherit; font-size:12px; white-space:pre-wrap; word-break:break-word; max-height:240px; overflow:auto; }
 @media (prefers-reduced-motion: reduce) { .adv-box, .adv-group { animation:none !important; } }
+
+/* ---- winter overhaul (v2) & classic revert ---- */
+html[data-version="classic"] .v2-only,
+html[data-version="classic"] .dd-snow,
+html[data-version="classic"] .music-vis-toggle,
+html[data-version="classic"] .music-vis-strip,
+html[data-version="classic"] .footer-tools [data-look="snow"] { display:none !important; }
+
+/* snow overlay */
+.dd-snow { position:fixed; inset:0; z-index:1; pointer-events:none; }
+@media (prefers-reduced-motion: reduce) { .dd-snow { display:none !important; } }
+html.user-reduced-motion .dd-snow { display:none !important; }
+
+/* music player visualizer & compact mini mode fix */
+.music-player-global { flex-wrap:wrap; width:min(470px, calc(100% - 36px)); }
+.music-player-global.is-mini { flex-wrap:nowrap; width:auto; max-width:min(330px, calc(100% - 20px)); padding:8px 10px; gap:8px; }
+.music-eq { flex:none; align-self:center; width:50px; height:20px; margin:0 2px; opacity:.9; }
+.music-player-global.is-mini .music-eq { display:block; width:30px; height:20px; }
+.music-vis-toggle { flex:none; width:auto; padding:0 7px; white-space:nowrap; height:28px; border:1px solid #3a3a3a; background:transparent; color:#bbb; font:inherit; font-size:11px; cursor:pointer; transition:border-color .2s, color .2s; }
+.music-vis-toggle:hover, .music-vis-toggle[aria-pressed="true"] { border-color:var(--dd-accent-text, #888); color:#fff; }
+.is-mini .music-vis-toggle { display:none; }
+.music-vis-strip { flex:1 0 100%; width:100%; padding-top:8px; margin-top:4px; border-top:1px solid #1e1e1e; }
+.music-vis-strip[hidden] { display:none !important; }
+.music-vis-canvas { display:block; width:100%; height:42px; cursor:pointer; }
+@media (max-width: 520px) {
+    .music-player-global { width:calc(100% - 20px); gap:8px; }
+    .music-vis-toggle { min-height:40px; }
+    .music-player-global .music-details { flex:1 1 130px; }
+}
+
+/* settings panel */
+.dd-settings-panel { position:fixed; top:76px; right:max(16px, calc((100vw - 1080px) / 2)); z-index:1400; width:min(320px, calc(100vw - 24px)); padding:14px 16px; border:1px solid #2e2e2e; background:#070707; color:#e0e0e0; box-shadow:0 16px 40px rgba(0,0,0,.72); animation:dd-pop .18s ease; }
+.dd-settings-panel[hidden] { display:none !important; }
+.dd-settings-head { display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; margin-bottom:6px; border-bottom:1px solid #1d1d1d; color:#888; font-size:11px; letter-spacing:.12em; }
+.dd-settings-close { border:0; background:none; color:#999; font:inherit; font-size:18px; line-height:1; cursor:pointer; padding:2px 4px; }
+.dd-settings-close:hover { color:#fff; }
+.dd-settings-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid #151515; }
+.dd-settings-row b { display:block; color:#e4e4e4; font-size:12px; font-weight:500; }
+.dd-settings-row small { display:block; color:#777; font-size:10px; margin-top:2px; }
+.dd-set-btn, .dd-seg button, .dd-set-reset { border:1px solid #2e2e2e; background:#0a0a0a; color:#bbb; font:inherit; font-size:11px; padding:5px 10px; cursor:pointer; transition:border-color .18s, color .18s, background .18s; }
+.dd-set-btn:hover:not(:disabled), .dd-seg button:hover, .dd-set-reset:hover { border-color:var(--dd-accent-text, #777); color:#fff; }
+.dd-set-btn:disabled { opacity:.4; cursor:not-allowed; }
+.dd-set-btn[aria-pressed="true"], .dd-seg button[aria-pressed="true"] { border-color:var(--dd-accent-text, #aaa); background:#141414; color:#fff; }
+.dd-seg { display:inline-flex; }
+.dd-seg button + button { border-left:0; }
+.dd-settings-foot { padding-top:10px; text-align:right; }
+.dd-set-reset { width:100%; padding:7px 10px; color:#999; }
+
+/* one-time overhaul modal */
+.dd-update-modal { width:min(460px, calc(100vw - 28px)); margin:auto; padding:24px; border:1px solid #353535; background:#060606; color:#e5e5e5; box-shadow:0 22px 60px rgba(0,0,0,.85); }
+.dd-update-modal::backdrop { background:rgba(0,0,0,.78); }
+.dd-update-modal[open] { animation:dd-pop .22s ease; }
+.dd-modal-kicker { color:var(--dd-accent-text, #888); font-size:10px; letter-spacing:.14em; margin-bottom:8px; }
+.dd-update-modal h2 { color:#f2f2f2; font-size:17px; font-weight:600; line-height:1.35; margin-bottom:10px; }
+.dd-modal-body { color:#a4a4a4; font-size:12px; line-height:1.85; margin-bottom:20px; }
+.dd-modal-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.dd-modal-actions button { cursor:pointer; }
+
+/* home stats strip (v2) */
+.home-stats-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+.home-stat { display:flex; flex-direction:column; gap:6px; padding:18px; border:1px solid #242424; background:linear-gradient(145deg, rgba(15,15,15,.9), rgba(6,6,6,.9)); transition:border-color .2s, transform .2s; }
+.home-stat:hover { border-color:var(--dd-accent-text, #555); transform:translateY(-2px); }
+.home-stat-num { color:#f2f2f2; font-size:clamp(22px, 3.2vw, 30px); font-weight:600; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.home-stat-label { color:#c8c8c8; font-size:11px; }
+.home-stat-sub { color:#7a7a7a; font-size:10px; line-height:1.5; }
+@media (max-width: 760px) { .home-stats-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .home-stats-grid { grid-template-columns:1fr; } }
+
+/* subtle v2 visual polish (reverted automatically in classic mode) */
+html:not([data-version="classic"]) .link-card:hover,
+html:not([data-version="classic"]) .project-card:hover,
+html:not([data-version="classic"]) a.info-card:hover { border-color:var(--dd-accent-text, #6a6a6a); }
+html:not([data-version="classic"]) .status-dot { animation:dd-dot-pulse 2.4s ease-in-out infinite; }
+@keyframes dd-dot-pulse { 0%, 100% { box-shadow:0 0 8px rgba(118,213,165,.45); } 50% { box-shadow:0 0 16px rgba(118,213,165,.85); } }
+html:not([data-version="classic"]) .footer-tools { flex-wrap:wrap; gap:10px 16px; }
+@media (prefers-reduced-motion: reduce) {
+    .dd-settings-panel, .dd-update-modal[open], html:not([data-version="classic"]) .status-dot { animation:none !important; }
+    .home-stat { transition:none; }
+}

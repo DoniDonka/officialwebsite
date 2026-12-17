@@ -2,8 +2,11 @@
 (function () {
     "use strict";
     const prefersLess = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionOff = () => prefersLess() || document.documentElement.classList.contains("user-reduced-motion");
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-                    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+                    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+                    del: (k) => { try { localStorage.removeItem(k); } catch {} } };
+    const isClassic = () => (store.get("dd-version") || "new") === "classic";
 
     window.ddToast = (title, msg, ms = 4500, href) => {
         let box = document.querySelector(".dd-toasts");
@@ -44,42 +47,191 @@
         if (!p || !audio || p.dataset.fx) return; p.dataset.fx = "1";
         const mini = document.createElement("button"); mini.type = "button"; mini.className = "music-mini-toggle";
         const mute = document.createElement("button"); mute.type = "button"; mute.className = "music-mute-toggle";
-        const setMini = (on) => { p.classList.toggle("is-mini", on); mini.textContent = on ? "+" : "–";
-            mini.setAttribute("aria-label", on ? "expand music player" : "minimise music player"); mini.setAttribute("aria-expanded", String(!on)); };
-        const setMute = () => { mute.textContent = audio.muted ? "muted" : "mute"; mute.setAttribute("aria-label", audio.muted ? "unmute music" : "mute music"); mute.setAttribute("aria-pressed", String(audio.muted)); };
-        const saved = store.get("dd-player-mini");
-        setMini(saved === null ? innerHeight < 700 : saved === "1");
-        mini.addEventListener("click", () => { const on = !p.classList.contains("is-mini"); setMini(on); store.set("dd-player-mini", on ? "1" : "0"); });
-        mute.addEventListener("click", () => { audio.muted = !audio.muted; setMute(); });
-        audio.addEventListener("volumechange", setMute); setMute();
+        const visBtn = document.createElement("button"); visBtn.type = "button"; visBtn.className = "music-vis-toggle"; visBtn.textContent = "vis";
         const loop = document.createElement("button"); loop.type = "button"; loop.className = "music-loop-toggle"; loop.textContent = "loop";
-        const setLoop = (on) => { audio.loop = on; loop.setAttribute("aria-pressed", String(on)); loop.setAttribute("aria-label", on ? "loop is on, turn off" : "loop is off, turn on"); };
-        setLoop(store.get("dd-music-loop") !== "0");
-        loop.addEventListener("click", () => { setLoop(!audio.loop); store.set("dd-music-loop", audio.loop ? "1" : "0"); });
-        window.ddPlayerApi = { setMini, setLoop };
-        p.append(loop, mute, mini);
-        // equalizer driven by the real audio. only wired up after a user gesture, so it can never silence the music.
-        const cv = document.createElement("canvas"); cv.className = "music-eq"; cv.width = 44; cv.height = 18; cv.setAttribute("aria-hidden", "true");
+        const visStrip = document.createElement("div"); visStrip.className = "music-vis-strip";
+        const visCv = document.createElement("canvas"); visCv.className = "music-vis-canvas"; visCv.setAttribute("aria-hidden", "true"); visCv.title = "click to switch visualizer style";
+        visStrip.appendChild(visCv);
+
+        const cv = document.createElement("canvas"); cv.className = "music-eq"; cv.setAttribute("aria-hidden", "true");
         const playBtn = p.querySelector("button"); if (playBtn) playBtn.after(cv); else p.prepend(cv);
-        const g = cv.getContext("2d"); let an = null, bins = null, raf = 0, wired = false;
+        const sizeCanvas = (canvas, w, h) => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+            }
+            const ctx = canvas.getContext("2d");
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return ctx;
+        };
+        sizeCanvas(cv, 50, 20);
+        sizeCanvas(visCv, 320, 42);
+        const peaks = new Float32Array(12);
+        let ac = null, srcNode = null, an = null, bins = null, timeData = null, raf = 0, wired = false, wiring = false;
+
+        const VIS_STYLES = ["bars", "wave", "mirror"];
+        let eqStyle = VIS_STYLES.includes(store.get("dd-eq-style")) ? store.get("dd-eq-style") : "bars";
+        const isVisOpen = () => {
+            const savedVis = store.get("dd-player-vis");
+            return savedVis === null ? innerWidth >= 520 : savedVis === "1";
+        };
+
         const draw = () => {
-            cancelAnimationFrame(raf); g.clearRect(0, 0, 44, 18); if (an) an.getByteFrequencyData(bins);
-            const live = an && !audio.paused && !prefersLess() && !document.documentElement.classList.contains("user-reduced-motion");
-            for (let i = 0; i < 8; i++) { const h = Math.max(2, (live ? bins[i * 3 + 1] / 255 : 0.1) * 18); g.fillStyle = window.ddEqColor || "#bdbdbd"; g.fillRect(i * 5.5, 18 - h, 3, h); }
+            cancelAnimationFrame(raf);
+            const eqColor = window.ddEqColor || "#cfcfcf";
+            const live = an && !audio.paused && !motionOff();
+            const volBoost = (audio.muted || audio.volume <= 0) ? 0 : Math.min(2.8, 1 / Math.max(0.2, audio.volume));
+            if (an && live) an.getByteFrequencyData(bins);
+
+            // 1) Compact inline equalizer (always visible, adapts to mini mode)
+            const miniOn = p.classList.contains("is-mini");
+            const cw = miniOn ? 30 : 50, ch = 20;
+            const sg = sizeCanvas(cv, cw, ch);
+            sg.clearRect(0, 0, cw, ch);
+            const barCount = miniOn ? 6 : 12;
+            const step = cw / barCount;
+            for (let i = 0; i < barCount; i++) {
+                const bi = Math.min(bins ? bins.length - 1 : 0, Math.floor(Math.pow(i / barCount, 1.35) * 44) + 1);
+                const raw = live && bins ? Math.min(1, Math.pow((bins[bi] / 255) * volBoost, 0.88)) : 0.08;
+                const bh = Math.max(2, raw * (ch - 2));
+                peaks[i] = Math.max(bh, peaks[i] - 0.45);
+                sg.fillStyle = eqColor;
+                sg.globalAlpha = live ? 0.92 : 0.4;
+                sg.fillRect(i * step + 0.5, ch - bh, Math.max(2, step - 1.5), bh);
+                if (live && !miniOn && peaks[i] > bh + 1) {
+                    sg.globalAlpha = 0.55;
+                    sg.fillRect(i * step + 0.5, ch - peaks[i], Math.max(2, step - 1.5), 1.2);
+                }
+            }
+            sg.globalAlpha = 1;
+
+            // 2) Expanded full-width visualizer strip inside the player
+            if (!visStrip.hidden) {
+                const vw = Math.max(200, visStrip.clientWidth || p.clientWidth - 24), vh = 42;
+                const vctx = sizeCanvas(visCv, vw, vh);
+                vctx.clearRect(0, 0, vw, vh);
+                vctx.fillStyle = eqColor;
+                vctx.strokeStyle = eqColor;
+                if (eqStyle === "wave" && an && timeData && live) {
+                    an.getByteTimeDomainData(timeData);
+                    vctx.lineWidth = 1.4;
+                    vctx.globalAlpha = 0.9;
+                    vctx.beginPath();
+                    const slice = vw / timeData.length;
+                    for (let i = 0; i < timeData.length; i++) {
+                        const norm = (timeData[i] - 128) / 128;
+                        const y = vh / 2 + norm * (vh * 0.44) * Math.min(2.2, volBoost);
+                        if (i === 0) vctx.moveTo(0, y); else vctx.lineTo(i * slice, y);
+                    }
+                    vctx.stroke();
+                } else if (eqStyle === "mirror") {
+                    const n = 32, w = vw / n;
+                    for (let i = 0; i < n; i++) {
+                        const bi = Math.min(bins ? bins.length - 1 : 0, Math.floor(Math.pow(i / n, 1.4) * 64) + 1);
+                        const val = live && bins ? Math.min(1, Math.pow((bins[bi] / 255) * volBoost, 0.85)) : 0.06;
+                        const h = Math.max(2, val * (vh - 4));
+                        vctx.globalAlpha = live ? 0.35 + val * 0.65 : 0.25;
+                        vctx.fillRect(i * w + 1, (vh - h) / 2, Math.max(2, w - 2), h);
+                    }
+                } else {
+                    const n = 32, w = vw / n;
+                    for (let i = 0; i < n; i++) {
+                        const bi = Math.min(bins ? bins.length - 1 : 0, Math.floor(Math.pow(i / n, 1.4) * 64) + 1);
+                        const val = live && bins ? Math.min(1, Math.pow((bins[bi] / 255) * volBoost, 0.85)) : 0.05;
+                        const h = Math.max(2, val * (vh - 4));
+                        vctx.globalAlpha = live ? 0.38 + val * 0.62 : 0.25;
+                        vctx.fillRect(i * w + 1, vh - h, Math.max(2, w - 2), h);
+                    }
+                }
+                vctx.globalAlpha = 1;
+            }
             if (live && !document.hidden) raf = requestAnimationFrame(draw);
         };
+
         const wire = async () => {
-            if (wired) return; wired = true;
+            if (wired) {
+                if (ac && ac.state === "suspended") await ac.resume().catch(() => {});
+                draw();
+                return;
+            }
+            if (wiring) return;
+            wiring = true;
             try {
                 const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-                const ac = new AC(); await ac.resume();
-                if (ac.state !== "running") { wired = false; ac.close(); return; }
-                const src = ac.createMediaElementSource(audio); an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.8;
-                src.connect(an); an.connect(ac.destination); bins = new Uint8Array(an.frequencyBinCount); window.ddAnalyser = an; cv.dataset.live = "1"; draw();
-            } catch { wired = false; }
+                if (!ac) ac = new AC();
+                if (ac.state === "suspended") await ac.resume();
+                if (ac.state !== "running") { wiring = false; return; }
+                if (!srcNode) srcNode = ac.createMediaElementSource(audio);
+                if (!an) {
+                    an = ac.createAnalyser();
+                    an.fftSize = 256;
+                    an.minDecibels = -92;
+                    an.maxDecibels = -22;
+                    an.smoothingTimeConstant = 0.78;
+                    srcNode.connect(an);
+                    an.connect(ac.destination);
+                    bins = new Uint8Array(an.frequencyBinCount);
+                    timeData = new Uint8Array(an.fftSize);
+                }
+                wired = true;
+                window.ddAudioCtx = ac;
+                window.ddAnalyser = an;
+                cv.dataset.live = "1";
+                ["click", "keydown", "touchend"].forEach((ev) => document.removeEventListener(ev, wire));
+                draw();
+            } catch {
+                // ignore if gesture wasn't sufficient yet
+            } finally {
+                wiring = false;
+            }
         };
-        ["click", "keydown", "touchend"].forEach((ev) => document.addEventListener(ev, wire));
-        audio.addEventListener("play", draw); audio.addEventListener("pause", draw); document.addEventListener("visibilitychange", draw); draw();
+        const ensureAudio = () => { if (!wired) wire(); else if (ac && ac.state === "suspended") ac.resume().then(draw).catch(() => {}); };
+
+        const syncVis = () => {
+            const open = !isClassic() && !p.classList.contains("is-mini") && isVisOpen();
+            visStrip.hidden = !open;
+            visBtn.setAttribute("aria-pressed", String(isVisOpen()));
+            visBtn.setAttribute("aria-label", isVisOpen() ? "hide visualizer" : "show visualizer");
+            if (open) { sizeCanvas(visCv, Math.max(200, visStrip.clientWidth || p.clientWidth - 24), 42); }
+            draw();
+        };
+        const cycleVisStyle = () => {
+            eqStyle = VIS_STYLES[(VIS_STYLES.indexOf(eqStyle) + 1) % VIS_STYLES.length];
+            store.set("dd-eq-style", eqStyle);
+            if (window.ddSyncSettings) window.ddSyncSettings();
+            draw();
+        };
+        const setMini = (on) => { p.classList.toggle("is-mini", on); mini.textContent = on ? "+" : "–";
+            mini.setAttribute("aria-label", on ? "expand music player" : "minimise music player"); mini.setAttribute("aria-expanded", String(!on)); syncVis(); };
+        const setMute = () => { mute.textContent = audio.muted ? "muted" : "mute"; mute.setAttribute("aria-label", audio.muted ? "unmute music" : "mute music"); mute.setAttribute("aria-pressed", String(audio.muted)); };
+        const setLoop = (on) => { audio.loop = on; loop.setAttribute("aria-pressed", String(on)); loop.setAttribute("aria-label", on ? "loop is on, turn off" : "loop is off, turn on"); };
+
+        p.append(visBtn, loop, mute, mini, visStrip);
+        const saved = store.get("dd-player-mini");
+        setMini(saved === null ? innerHeight < 520 : saved === "1");
+        mini.addEventListener("click", () => { const on = !p.classList.contains("is-mini"); setMini(on); store.set("dd-player-mini", on ? "1" : "0"); });
+        mute.addEventListener("click", () => { audio.muted = !audio.muted; setMute(); draw(); });
+        audio.addEventListener("volumechange", () => { setMute(); if (!audio.muted && !audio.paused) ensureAudio(); draw(); });
+        setMute();
+        setLoop(store.get("dd-music-loop") !== "0");
+        loop.addEventListener("click", () => { setLoop(!audio.loop); store.set("dd-music-loop", audio.loop ? "1" : "0"); });
+        visBtn.addEventListener("click", () => {
+            const next = !isVisOpen();
+            store.set("dd-player-vis", next ? "1" : "0");
+            syncVis();
+        });
+        visCv.addEventListener("click", cycleVisStyle);
+
+        ["click", "keydown", "touchend"].forEach((ev) => document.addEventListener(ev, wire, { passive: true }));
+        if (playBtn) playBtn.addEventListener("click", ensureAudio);
+        audio.addEventListener("play", () => { ensureAudio(); draw(); });
+        audio.addEventListener("playing", () => { ensureAudio(); draw(); });
+        audio.addEventListener("pause", draw);
+        document.addEventListener("visibilitychange", draw);
+        window.addEventListener("resize", () => { if (!visStrip.hidden) sizeCanvas(visCv, Math.max(200, visStrip.clientWidth || p.clientWidth - 24), 42); });
+        window.ddPlayerApi = { setMini, setLoop, syncVis, cycleVisStyle, getStyle: () => eqStyle, setStyle: (s) => { if (VIS_STYLES.includes(s)) { eqStyle = s; store.set("dd-eq-style", s); draw(); } } };
+        syncVis();
+        draw();
         document.addEventListener("keydown", (e) => {   // "k" plays/pauses
             if (e.key.toLowerCase() !== "k" || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
             audio.paused ? audio.play().catch(() => {}) : audio.pause();
@@ -226,19 +378,228 @@
             [localStorage, sessionStorage].forEach((st) => { try { Object.keys(st).filter((k) => /^(dd-|donidonka-)/.test(k)).forEach((k) => st.removeItem(k)); } catch {} });
             document.documentElement.classList.remove("high-contrast", "user-reduced-motion");
             const audio = document.getElementById("background-audio"), vol = document.getElementById("music-volume"); if (audio) { audio.volume = 0.3; audio.muted = false; } if (vol) vol.value = "30";
-            if (window.ddPlayerApi) { window.ddPlayerApi.setMini(innerHeight < 700); window.ddPlayerApi.setLoop(true); } renderSecretLinks(); window.ddApplyLook && window.ddApplyLook();
+            if (window.ddPlayerApi) { window.ddPlayerApi.setMini(innerHeight < 520); window.ddPlayerApi.setLoop(true); window.ddPlayerApi.setStyle && window.ddPlayerApi.setStyle("bars"); } renderSecretLinks(); window.ddApplyLook && window.ddApplyLook(); window.ddApplyVersion && window.ddApplyVersion();
             window.ddToast("cleared", "everything this site stored on your device is gone.", 4000); }); }
     }
 
-    // ---- accent colour, text size, footer extras ----
+    // ---- accent colour, text size, site version, footer extras ----
     const ACCENTS = ["", "purple", "ice", "green"], TEXTS = ["1", "1.15", "1.3"];
     window.ddApplyLook = () => {
         const a = store.get("dd-accent") || "", z = store.get("dd-text") || "1", r = document.documentElement;
         if (a) r.dataset.accent = a; else delete r.dataset.accent; r.style.setProperty("--dd-zoom", z);
-        window.ddEqColor = getComputedStyle(r).getPropertyValue("--dd-accent-text").trim();
+        window.ddEqColor = getComputedStyle(r).getPropertyValue("--dd-accent-text").trim() || "#cfcfcf";
         const ab = document.querySelector("[data-look=accent]"), tb = document.querySelector("[data-look=text]");
         if (ab) ab.textContent = "accent: " + (a || "gray"); if (tb) tb.textContent = "text: " + Math.round(z * 100) + "%";
+        if (window.ddSyncSettings) window.ddSyncSettings();
     };
+    window.ddApplyVersion = () => {
+        const classic = isClassic(), r = document.documentElement;
+        if (classic) r.dataset.version = "classic"; else delete r.dataset.version;
+        const vb = document.querySelector("[data-look=version]");
+        if (vb) vb.textContent = "version: " + (classic ? "classic" : "new");
+        if (classic) {
+            const modal = document.querySelector(".dd-update-modal");
+            if (modal && modal.open) modal.close();
+        }
+        if (window.ddSnowApi) window.ddSnowApi.sync();
+        if (window.ddPlayerApi && window.ddPlayerApi.syncVis) window.ddPlayerApi.syncVis();
+        if (window.ddSyncSettings) window.ddSyncSettings();
+    };
+
+    function snow() {
+        let c = document.querySelector(".dd-snow");
+        if (c) { window.ddSnowApi && window.ddSnowApi.sync(); return; }
+        c = document.createElement("canvas"); c.className = "dd-snow"; c.setAttribute("aria-hidden", "true");
+        document.body.appendChild(c);
+        const ctx = c.getContext("2d");
+        let flakes = [], raf = 0, w = 0, h = 0;
+        const isOn = () => store.get("dd-snow") !== "off";
+        const spawn = (anywhere, layer) => ({
+            x: Math.random() * (w || innerWidth),
+            y: anywhere ? Math.random() * (h || innerHeight) : -10,
+            r: layer ? (Math.random() * 1.4 + 1.1) : (Math.random() * 0.9 + 0.5),
+            v: layer ? (Math.random() * 0.55 + 0.35) : (Math.random() * 0.35 + 0.18),
+            a: layer ? (Math.random() * 0.36 + 0.22) : (Math.random() * 0.25 + 0.12),
+            p: Math.random() * Math.PI * 2,
+            sway: layer ? 0.38 : 0.2
+        });
+        const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            w = innerWidth; h = innerHeight;
+            c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener("resize", resize);
+        const total = Math.min(110, Math.max(48, Math.round(innerWidth / 13)));
+        flakes = Array.from({ length: total }, (_, i) => spawn(true, i % 3 === 0));
+        const shouldRun = () => isOn() && !isClassic() && !motionOff() && !document.documentElement.classList.contains("dd-lite") && !document.hidden;
+        const tick = () => {
+            if (!shouldRun()) { raf = 0; return; }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#e6e6e6";
+            for (const f of flakes) {
+                f.y += f.v;
+                f.x += Math.sin(f.y / 44 + f.p) * f.sway;
+                if (f.y > h + 8) Object.assign(f, spawn(false, f.r > 1.2));
+                if (f.x < -8) f.x = w + 8; else if (f.x > w + 8) f.x = -8;
+                ctx.globalAlpha = f.a;
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            raf = requestAnimationFrame(tick);
+        };
+        const sync = () => {
+            const show = isOn() && !isClassic() && !motionOff() && !document.documentElement.classList.contains("dd-lite");
+            c.style.display = show ? "block" : "none";
+            const fb = document.querySelector("[data-look=snow]");
+            if (fb) fb.textContent = "snow: " + (isOn() ? "on" : "off");
+            cancelAnimationFrame(raf); raf = 0;
+            if (show && !document.hidden) tick();
+            if (window.ddSyncSettings) window.ddSyncSettings();
+        };
+        const setOn = (v) => { store.set("dd-snow", v ? "on" : "off"); sync(); };
+        document.addEventListener("visibilitychange", () => { if (shouldRun() && !raf) tick(); else if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } });
+        window.ddSnowApi = { setOn, isOn, sync };
+        sync();
+    }
+
+    function settingsInit() {
+        let panel = document.getElementById("dd-settings-panel");
+        if (!panel) {
+            panel = document.createElement("aside");
+            panel.id = "dd-settings-panel";
+            panel.className = "dd-settings-panel";
+            panel.setAttribute("aria-label", "site settings");
+            panel.hidden = true;
+            panel.innerHTML =
+                '<div class="dd-settings-head"><span>// SETTINGS</span><button type="button" class="dd-settings-close" aria-label="close settings">×</button></div>' +
+                '<div class="dd-settings-row"><div><b>site version</b><small>classic = old oct 2026 look</small></div><div class="dd-seg"><button type="button" data-set="version" data-val="new">new</button><button type="button" data-set="version" data-val="classic">classic</button></div></div>' +
+                '<div class="dd-settings-row"><div><b>snow</b><small id="dd-set-snow-hint">light snow overlay</small></div><button type="button" class="dd-set-btn" data-set="snow">on</button></div>' +
+                '<div class="dd-settings-row"><div><b>accent</b><small>color highlight</small></div><button type="button" class="dd-set-btn" data-set="accent">gray</button></div>' +
+                '<div class="dd-settings-row"><div><b>text size</b><small>page zoom</small></div><button type="button" class="dd-set-btn" data-set="text">100%</button></div>' +
+                '<div class="dd-settings-row"><div><b>contrast</b><small>text &amp; borders</small></div><button type="button" class="dd-set-btn" data-set="contrast">normal</button></div>' +
+                '<div class="dd-settings-row"><div><b>motion</b><small>animations &amp; snow</small></div><button type="button" class="dd-set-btn" data-set="motion">normal</button></div>' +
+                '<div class="dd-settings-row"><div><b>visualizer</b><small>player style</small></div><button type="button" class="dd-set-btn" data-set="vis">bars</button></div>' +
+                '<div class="dd-settings-foot"><button type="button" class="dd-set-reset" data-set="reset">reset all settings</button></div>';
+            document.body.appendChild(panel);
+
+            panel.querySelector(".dd-settings-close").addEventListener("click", () => togglePanel(false));
+            panel.addEventListener("click", (e) => {
+                const btn = e.target.closest("button[data-set]");
+                if (!btn) return;
+                const what = btn.dataset.set;
+                if (what === "version") {
+                    const v = btn.dataset.val === "classic" ? "classic" : "new";
+                    if (v === "new") store.del("dd-version"); else store.set("dd-version", "classic");
+                    window.ddApplyVersion();
+                    window.ddToast("version: " + v, v === "classic" ? "reverted to the classic oct 2026 look." : "switched to the updated site.", 2600);
+                } else if (what === "snow") {
+                    if (window.ddSnowApi) window.ddSnowApi.setOn(!window.ddSnowApi.isOn());
+                } else if (what === "accent") {
+                    const cur = store.get("dd-accent") || ACCENTS[0];
+                    const next = ACCENTS[(ACCENTS.indexOf(cur) + 1) % ACCENTS.length];
+                    if (next === ACCENTS[0]) store.del("dd-accent"); else store.set("dd-accent", next);
+                    window.ddApplyLook();
+                } else if (what === "text") {
+                    const cur = store.get("dd-text") || TEXTS[0];
+                    const next = TEXTS[(TEXTS.indexOf(cur) + 1) % TEXTS.length];
+                    if (next === TEXTS[0]) store.del("dd-text"); else store.set("dd-text", next);
+                    window.ddApplyLook();
+                } else if (what === "contrast") {
+                    const on = document.documentElement.classList.toggle("high-contrast");
+                    store.set("dd-high-contrast", on ? "1" : "0");
+                    window.ddSyncSettings();
+                } else if (what === "motion") {
+                    const on = document.documentElement.classList.toggle("user-reduced-motion");
+                    store.set("dd-reduce-motion", on ? "1" : "0");
+                    if (window.ddSnowApi) window.ddSnowApi.sync();
+                    window.ddSyncSettings();
+                } else if (what === "vis") {
+                    if (window.ddPlayerApi && window.ddPlayerApi.cycleVisStyle) window.ddPlayerApi.cycleVisStyle();
+                } else if (what === "reset") {
+                    resetAllSettings();
+                }
+            });
+            document.addEventListener("click", (e) => {
+                if (panel.hidden) return;
+                if (e.target.closest("#dd-settings-panel") || e.target.closest("#dd-settings-btn")) return;
+                togglePanel(false);
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && !panel.hidden) togglePanel(false);
+            });
+        }
+
+        const togglePanel = (open) => {
+            const next = typeof open === "boolean" ? open : panel.hidden;
+            panel.hidden = !next;
+            const trigger = document.getElementById("dd-settings-btn");
+            if (trigger) trigger.setAttribute("aria-expanded", String(next));
+            if (next) window.ddSyncSettings();
+        };
+
+        const btn = document.getElementById("dd-settings-btn");
+        if (btn && !btn.dataset.fx) {
+            btn.dataset.fx = "1";
+            btn.setAttribute("aria-expanded", String(!panel.hidden));
+            btn.addEventListener("click", () => togglePanel());
+        }
+
+        window.ddSyncSettings = () => {
+            const classic = isClassic();
+            panel.querySelectorAll('[data-set="version"]').forEach((b) => {
+                b.setAttribute("aria-pressed", String(b.dataset.val === (classic ? "classic" : "new")));
+            });
+            const snowBtn = panel.querySelector('[data-set="snow"]');
+            const snowHint = panel.querySelector("#dd-set-snow-hint");
+            if (snowBtn) {
+                const on = window.ddSnowApi ? window.ddSnowApi.isOn() : store.get("dd-snow") !== "off";
+                snowBtn.textContent = on ? "on" : "off";
+                snowBtn.setAttribute("aria-pressed", String(on));
+                snowBtn.disabled = classic || motionOff();
+                if (snowHint) snowHint.textContent = classic ? "off in classic mode" : motionOff() ? "off with reduced motion" : "light snow overlay";
+            }
+            const accBtn = panel.querySelector('[data-set="accent"]');
+            if (accBtn) accBtn.textContent = store.get("dd-accent") || "gray";
+            const txtBtn = panel.querySelector('[data-set="text"]');
+            if (txtBtn) txtBtn.textContent = Math.round(Number(store.get("dd-text") || "1") * 100) + "%";
+            const conBtn = panel.querySelector('[data-set="contrast"]');
+            if (conBtn) {
+                const hc = document.documentElement.classList.contains("high-contrast");
+                conBtn.textContent = hc ? "high" : "normal";
+                conBtn.setAttribute("aria-pressed", String(hc));
+            }
+            const motBtn = panel.querySelector('[data-set="motion"]');
+            if (motBtn) {
+                const rm = document.documentElement.classList.contains("user-reduced-motion");
+                motBtn.textContent = rm ? "reduced" : "normal";
+                motBtn.setAttribute("aria-pressed", String(rm));
+            }
+            const visBtn = panel.querySelector('[data-set="vis"]');
+            if (visBtn && window.ddPlayerApi && window.ddPlayerApi.getStyle) {
+                visBtn.textContent = window.ddPlayerApi.getStyle();
+            }
+        };
+        window.ddSyncSettings();
+    }
+
+    function resetAllSettings() {
+        ["dd-high-contrast", "dd-reduce-motion", "dd-music-volume", "dd-player-mini", "dd-music-loop", "dd-accent", "dd-text", "dd-version", "dd-snow", "dd-player-vis", "dd-eq-style"].forEach((k) => store.del(k));
+        try { sessionStorage.removeItem("donidonka-music-v1"); } catch {}
+        document.documentElement.classList.remove("high-contrast", "user-reduced-motion");
+        const audio = document.getElementById("background-audio"), vol = document.getElementById("music-volume");
+        if (audio) { audio.volume = 0.3; audio.muted = false; } if (vol) vol.value = "30";
+        if (window.ddPlayerApi) {
+            window.ddPlayerApi.setMini(innerHeight < 520);
+            window.ddPlayerApi.setLoop(true);
+            window.ddPlayerApi.setStyle && window.ddPlayerApi.setStyle("bars");
+        }
+        window.ddApplyLook();
+        window.ddApplyVersion();
+        window.ddToast("settings reset", "all site settings are back to default.", 3000);
+    }
+
     function footerExtras() {
         const foot = document.querySelector(".site-footer"); if (!foot) return;
         if (!foot.querySelector(".footer-more")) {
@@ -250,11 +611,71 @@
         }
         if (!foot.querySelector(".footer-tools")) {
             const box = document.createElement("div"); box.className = "footer-tools";
+            const snowBtn = document.createElement("button"); snowBtn.type = "button"; snowBtn.className = "reset-settings"; snowBtn.dataset.look = "snow";
+            snowBtn.textContent = "snow: " + (store.get("dd-snow") === "off" ? "off" : "on");
+            snowBtn.addEventListener("click", () => { if (window.ddSnowApi) window.ddSnowApi.setOn(!window.ddSnowApi.isOn()); });
+            box.appendChild(snowBtn);
+
+            const verBtn = document.createElement("button"); verBtn.type = "button"; verBtn.className = "reset-settings"; verBtn.dataset.look = "version";
+            verBtn.textContent = "version: " + (isClassic() ? "classic" : "new");
+            verBtn.addEventListener("click", () => {
+                if (isClassic()) store.del("dd-version"); else store.set("dd-version", "classic");
+                window.ddApplyVersion();
+            });
+            box.appendChild(verBtn);
+
             ["accent", "text"].forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "reset-settings"; b.dataset.look = k;
                 b.addEventListener("click", () => { const list = k === "accent" ? ACCENTS : TEXTS, key = k === "accent" ? "dd-accent" : "dd-text", cur = store.get(key) || list[0];
-                    const next = list[(list.indexOf(cur) + 1) % list.length]; if (next === list[0]) { try { localStorage.removeItem(key); } catch {} } else store.set(key, next); window.ddApplyLook(); }); box.appendChild(b); });
+                    const next = list[(list.indexOf(cur) + 1) % list.length]; if (next === list[0]) store.del(key); else store.set(key, next); window.ddApplyLook(); }); box.appendChild(b); });
             foot.appendChild(box);
         }
+    }
+
+    function homeStats() {
+        const els = Array.from(document.querySelectorAll(".home-stat-num[data-count]"));
+        if (!els.length) return;
+        const finish = (el) => { el.textContent = el.dataset.count + (el.dataset.suffix || ""); el.dataset.counted = "1"; };
+        if (motionOff() || !("IntersectionObserver" in window)) { els.forEach(finish); return; }
+        const io = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target; obs.unobserve(el);
+                if (el.dataset.counted) return;
+                el.dataset.counted = "1";
+                const target = Number(el.dataset.count) || 0, suffix = el.dataset.suffix || "", t0 = performance.now();
+                const step = (now) => {
+                    const k = Math.min(1, (now - t0) / 850);
+                    el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + suffix;
+                    if (k < 1) requestAnimationFrame(step); else el.textContent = target + suffix;
+                };
+                requestAnimationFrame(step);
+            });
+        }, { threshold: 0.25 });
+        els.forEach((el) => { if (!el.dataset.counted) io.observe(el); });
+    }
+
+    function overhaulModal() {
+        const KEY = "dd-overhaul-seen", VERSION = "2026-12-v2";
+        if (store.get(KEY) === VERSION || isClassic() || document.querySelector(".dd-update-modal")) return;
+        const dlg = document.createElement("dialog");
+        dlg.className = "dd-update-modal";
+        dlg.setAttribute("aria-labelledby", "dd-modal-title");
+        dlg.innerHTML =
+            '<p class="dd-modal-kicker">// SITE UPDATE · DEC 2026</p>' +
+            '<h2 id="dd-modal-title">hey — big overhaul just went live.</h2>' +
+            '<p class="dd-modal-body">new snow overlay on every page (toggle at the bottom), a fixed live music visualizer, a settings menu where you can switch back to the classic look anytime, updated about &amp; stats, and bug fixes.</p>' +
+            '<div class="dd-modal-actions"><button type="button" class="primary-action" data-modal="updates">see what changed <span>→</span></button><button type="button" class="secondary-action" data-modal="close">got it</button></div>';
+        document.body.appendChild(dlg);
+        const closeIt = () => { store.set(KEY, VERSION); if (dlg.open) dlg.close(); };
+        dlg.querySelector('[data-modal="close"]').addEventListener("click", closeIt);
+        dlg.querySelector('[data-modal="updates"]').addEventListener("click", () => { closeIt(); window.ddOpen("updates.html"); });
+        dlg.addEventListener("cancel", () => { store.set(KEY, VERSION); });
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) closeIt(); });
+        setTimeout(() => {
+            if (!isClassic() && store.get(KEY) !== VERSION && !dlg.open) {
+                try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); }
+            }
+        }, 700);
     }
     function faqInit() {
         const list = document.getElementById("faq-list"); if (!list || list.dataset.fx) return; list.dataset.fx = "1";
@@ -352,14 +773,9 @@
         if (note && !note.querySelector(".reset-settings")) {
             const b = document.createElement("button"); b.type = "button"; b.className = "reset-settings"; b.textContent = "reset site settings";
             b.addEventListener("click", () => {
-                ["dd-high-contrast", "dd-reduce-motion", "dd-music-volume", "dd-player-mini", "dd-music-loop", "dd-accent", "dd-text"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
-                try { sessionStorage.removeItem("donidonka-music-v1"); } catch {}
-                document.documentElement.classList.remove("high-contrast", "user-reduced-motion");
-                document.querySelectorAll("#contrast-toggle, #motion-toggle").forEach((t) => t.setAttribute("aria-pressed", "false"));
-                const audio = document.getElementById("background-audio"), vol = document.getElementById("music-volume");
-                if (audio) { audio.volume = 0.3; audio.muted = false; } if (vol) vol.value = "30";
-                if (window.ddPlayerApi) { window.ddPlayerApi.setMini(innerHeight < 700); window.ddPlayerApi.setLoop(true); }
-                window.ddApplyLook && window.ddApplyLook(); b.textContent = "settings reset"; window.ddToast("settings reset", "contrast, motion, volume and loop are back to default.", 3000); setTimeout(() => { b.textContent = "reset site settings"; }, 2200);
+                resetAllSettings();
+                b.textContent = "settings reset";
+                setTimeout(() => { b.textContent = "reset site settings"; }, 2200);
             });
             note.append(" · ", b);
         }
@@ -403,6 +819,6 @@
         requestAnimationFrame(() => { document.documentElement.style.setProperty("--wm", Math.min(scrollY * 0.04, 36) + "px"); document.documentElement.style.setProperty("--sy", scrollY + "px"); document.documentElement.style.setProperty("--prog", Math.min(100, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) * 100)).toFixed(1)); wmTick = false; });
     }, { passive: true });
 
-    window.ddInitFx = () => { track(); stars(); player(); page(); footerExtras(); faqInit(); stackInit(); window.ddApplyLook(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); };
+    window.ddInitFx = () => { track(); stars(); snow(); player(); page(); footerExtras(); faqInit(); stackInit(); window.ddApplyLook(); window.ddApplyVersion(); settingsInit(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); homeStats(); overhaulModal(); };
     window.ddReady(window.ddInitFx);
 })();

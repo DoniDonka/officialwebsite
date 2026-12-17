@@ -31,7 +31,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
-<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z)}catch(e){}</script>
+<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z);var v=localStorage.getItem('dd-version');if(v==='classic')document.documentElement.dataset.version='classic'}catch(e){}</script>
 </head>
 <body><div class="site-shell">
 <header class="site-header">
@@ -50,7 +50,7 @@
 <p class="adv-title">// advanced</p>
 <div class="field-row"><div class="field"><label for="t-prio">how urgent is it</label><select id="t-prio" name="priority"><option value="low">no rush</option><option value="normal" selected>normal</option><option value="urgent">something's broken right now</option></select></div>
 <div class="field"><label for="t-via">where should i reply?</label><select id="t-via" name="reply_via"><option value="email">email</option><option value="discord">discord</option><option value="github">github</option><option value="roblox">roblox</option><option value="youtube">youtube</option><option value="none">no reply needed</option></select></div></div>
-<div class="field-row"><div class="field"><label for="t-lang">language i should reply in</label><select id="t-lang" name="reply_language"><option>English</option><option>Русский (Russian)</option><option>O‘zbekcha (Uzbek)</option><option>Тоҷикӣ (Tajik)</option><option>something else, i'll say in the message</option></select></div>
+<div class="field-row"><div class="field"><label for="t-lang">language i should reply in</label><select id="t-lang" name="reply_language"><option>English</option><option>Русский (Russian)</option><option>O‘zbekcha (Uzbek)</option><option>Тоҷикӣ (Tajik)</option><option>Deutsch (German)</option><option>something else, i'll say in the message</option></select></div>
 <div class="field"><label for="t-when">best time to reach you</label><select id="t-when" name="best_time"><option>anytime</option><option>mornings</option><option>afternoons</option><option>evenings</option><option>weekends</option></select></div></div>
 <p class="ticket-note" style="margin:6px 0 0">your timezone, so i know when you're awake: <span id="t-tz">…</span></p>
 </div>

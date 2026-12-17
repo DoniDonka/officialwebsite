@@ -250,16 +250,22 @@ window.ddInitMain = () => {
     }
 
     // little quality-of-life bits: reading progress, back-to-top, copy page link.
-    const progress = document.createElement("div");
-    progress.className = "reading-progress";
-    progress.setAttribute("aria-hidden", "true");
-    document.body.appendChild(progress);
-    const topButton = document.createElement("button");
-    topButton.className = "back-to-top";
-    topButton.type = "button";
-    topButton.textContent = "↑";
-    topButton.setAttribute("aria-label", "back to top");
-    document.body.appendChild(topButton);
+    let progress = document.querySelector(".reading-progress");
+    if (!progress) {
+        progress = document.createElement("div");
+        progress.className = "reading-progress";
+        progress.setAttribute("aria-hidden", "true");
+        document.body.appendChild(progress);
+    }
+    let topButton = document.querySelector(".back-to-top");
+    if (!topButton) {
+        topButton = document.createElement("button");
+        topButton.className = "back-to-top";
+        topButton.type = "button";
+        topButton.textContent = "↑";
+        topButton.setAttribute("aria-label", "back to top");
+        document.body.appendChild(topButton);
+    }
     const updateScrollBits = () => {
         const range = document.documentElement.scrollHeight - window.innerHeight;
         progress.style.width = (range > 0 ? window.scrollY / range * 100 : 0) + "%";
@@ -268,23 +274,31 @@ window.ddInitMain = () => {
     window.addEventListener("scroll", updateScrollBits, {passive:true});
     window.__ddCleanup.push(() => window.removeEventListener("scroll", updateScrollBits));
     updateScrollBits();
-    topButton.addEventListener("click", () => window.scrollTo({top:0, behavior: reduceMotion ? "auto" : "smooth"}));
+    if (!topButton.dataset.ddBound) {
+        topButton.dataset.ddBound = "1";
+        topButton.addEventListener("click", () => {
+            const reducedNow = reduceMotion || document.documentElement.classList.contains("user-reduced-motion");
+            window.scrollTo({top:0, behavior: reducedNow ? "auto" : "smooth"});
+        });
+    }
 
-    const copyLink = document.createElement("button");
-    copyLink.className = "copy-page-link";
-    copyLink.type = "button";
-    copyLink.textContent = "copy page link";
-    copyLink.addEventListener("click", async () => {
-        try {
-            await navigator.clipboard.writeText(window.location.href);
-            copyLink.textContent = "copied";
-        } catch {
-            copyLink.textContent = "copy not available";
-        }
-        window.setTimeout(() => { copyLink.textContent = "copy page link"; }, 1800);
-    });
     const footer = document.querySelector(".site-footer");
-    if (footer) footer.appendChild(copyLink);
+    if (footer && !footer.querySelector(".copy-page-link")) {
+        const copyLink = document.createElement("button");
+        copyLink.className = "copy-page-link";
+        copyLink.type = "button";
+        copyLink.textContent = "copy page link";
+        copyLink.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                copyLink.textContent = "copied";
+            } catch {
+                copyLink.textContent = "copy not available";
+            }
+            window.setTimeout(() => { copyLink.textContent = "copy page link"; }, 1800);
+        });
+        footer.appendChild(copyLink);
+    }
 };
 window.ddReady(window.ddInitMain);
 
@@ -296,31 +310,17 @@ window.ddReady(window.ddInitMain);
     window.ddInitExtra = () => {
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        // Persistent monochrome appearance toggle. Keeps the page dark by default.
+        // Apply saved contrast & motion preferences and expose single settings button in header.
+        try {
+            if (localStorage.getItem("dd-high-contrast") === "1") document.documentElement.classList.add("high-contrast");
+            if (localStorage.getItem("dd-reduce-motion") === "1") document.documentElement.classList.add("user-reduced-motion");
+        } catch {}
         const header = document.querySelector(".site-header");
         if (header && !document.querySelector(".site-preferences")) {
             const tools = document.createElement("div");
             tools.className = "site-preferences";
-            tools.innerHTML = '<button type="button" class="quiet-toggle" id="contrast-toggle" aria-pressed="false" title="switch between soft gray and high contrast">contrast</button><button type="button" class="quiet-toggle" id="motion-toggle" aria-pressed="false" title="reduce site animations">motion</button>';
+            tools.innerHTML = '<button type="button" class="quiet-toggle" id="dd-settings-btn" aria-expanded="false" aria-controls="dd-settings-panel" title="site settings">settings</button>';
             header.appendChild(tools);
-            const contrastButton = tools.querySelector("#contrast-toggle");
-            const motionButton = tools.querySelector("#motion-toggle");
-            try {
-                if (localStorage.getItem("dd-high-contrast") === "1") document.documentElement.classList.add("high-contrast");
-                if (localStorage.getItem("dd-reduce-motion") === "1") document.documentElement.classList.add("user-reduced-motion");
-            } catch {}
-            contrastButton.setAttribute("aria-pressed", String(document.documentElement.classList.contains("high-contrast")));
-            motionButton.setAttribute("aria-pressed", String(document.documentElement.classList.contains("user-reduced-motion")));
-            contrastButton.addEventListener("click", () => {
-                const enabled = document.documentElement.classList.toggle("high-contrast");
-                contrastButton.setAttribute("aria-pressed", String(enabled));
-                try { localStorage.setItem("dd-high-contrast", enabled ? "1" : "0"); } catch {}
-            });
-            motionButton.addEventListener("click", () => {
-                const enabled = document.documentElement.classList.toggle("user-reduced-motion");
-                motionButton.setAttribute("aria-pressed", String(enabled));
-                try { localStorage.setItem("dd-reduce-motion", enabled ? "1" : "0"); } catch {}
-            });
         }
 
         // Add copy actions where they help, with a fallback for older browsers.
