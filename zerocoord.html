@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zerocoord — donidonka</title>
+<meta name="description" content="ZeroCoord: an android mock-location utility built in kotlin with openstreetmap, a vector joystick, and five coordinate modes.">
+<meta name="theme-color" content="#030405">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extras.css">
+<script src="script.js" defer></script>
+<script src="config.js" defer></script>
+<script src="extras.js" defer></script>
+<script src="nav.js" defer></script>
+<link rel="icon" type="image/png" href="assets/profile-rifle.png">
+<meta property="og:title" content="zerocoord — donidonka">
+<meta property="og:description" content="android mock-location utility built in kotlin. v1.0 apk available now, ios coming soon.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://donidonka.info/zerocoord.html">
+<meta property="og:image" content="https://donidonka.info/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://donidonka.info/zerocoord.html">
+<script>try{if(!sessionStorage.getItem('dd-intro')){document.documentElement.classList.add('dd-intro');sessionStorage.setItem('dd-intro','1');setTimeout(function(){document.documentElement.classList.remove('dd-intro')},2400)}}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
+<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z);var v=localStorage.getItem('dd-version');if(v==='classic')document.documentElement.dataset.version='classic'}catch(e){}</script>
+</head>
+<body><div class="site-shell">
+<header class="site-header">
+<a class="brand" href="index.html" aria-label="DoniDonka home"><span class="brand-mark">D/</span><span class="brand-name">DONIDONKA<span class="brand-cursor">_</span></span></a>
+<button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">menu <span aria-hidden="true">＋</span></button>
+<nav class="main-nav" id="main-navigation" aria-label="Main navigation">
+<a class="nav-link" href="index.html">home</a><a class="nav-link" href="projects.html">projects</a><a class="nav-link" href="links.html">links</a><a class="nav-link" href="about.html">about</a><a class="nav-link" href="gallery.html">gallery</a><a class="nav-link" href="updates.html">updates</a><a class="nav-link" href="contact.html">contact</a>
+</nav></header><main>
+<section class="page-hero zc-hero">
+  <div class="zc-hero-row">
+    <img class="zc-icon" src="zerocoord-icon.svg" width="64" height="64" alt="ZeroCoord avionics reticle app icon">
+    <div>
+      <div class="page-label">android · kotlin</div>
+      <h1>ZeroCoord</h1>
+    </div>
+  </div>
+  <p>an android mock-location app i built in kotlin with openstreetmap, a touch joystick, and five ways to set or move coordinates. uses android's built-in developer mock location setting. ios version coming soon.</p>
+  <div class="zc-actions">
+    <a class="primary-action" id="zc-dl" href="ZeroCoord.apk" download>download apk · v1.0 (2.79 MB) <span>↓</span></a>
+    <span class="zc-badge">ios · coming soon</span>
+    <a class="secondary-action" href="projects.html">all projects <span>←</span></a>
+  </div>
+</section>
+
+<section class="page-content">
+  <div class="about-panel">
+    <p class="section-kicker">release details</p>
+    <div class="zc-spec-grid" id="zc-meta">
+      <div><span>version</span><strong data-zc="version">v1.0</strong></div>
+      <div><span>android</span><strong data-zc="android">7.0+ · API 24</strong></div>
+      <div><span>package</span><strong data-zc="package">info.donidonka.zerocoord</strong></div>
+      <div><span>size</span><strong data-zc="size">2.79 MB</strong></div>
+      <div><span>released</span><strong data-zc="released">dec 16, 2026</strong></div>
+      <div><span>platforms</span><strong data-zc="platforms">android now · ios soon</strong></div>
+    </div>
+    <div class="copy-stack" style="margin-top:18px">
+      <div class="copy-box" data-copy="d678e981cf40e46968781241ecbcae5a4d5a214f3cda82dc04a70264e702b96e"><span class="copy-label">sha-256</span><code>d678e981cf40e46968781241ecbcae5a4d5a214f3cda82dc04a70264e702b96e</code></div>
+      <div class="copy-box" data-copy="https://donidonka.info/zerocoord.json"><span class="copy-label">updates</span><code>https://donidonka.info/zerocoord.json</code></div>
+    </div>
+  </div>
+</section>
+
+<section class="page-content">
+  <div class="page-grid">
+    <div class="info-card">
+      <span class="card-meta">01 · lock</span>
+      <h2>coordinate lock</h2>
+      <p>drop a pin anywhere on the map and lock your coordinates in place.</p>
+    </div>
+    <div class="info-card">
+      <span class="card-meta">02 · joystick</span>
+      <h2>vector joystick</h2>
+      <p>smooth touch joystick to move around at whatever speed you pick.</p>
+    </div>
+    <div class="info-card">
+      <span class="card-meta">03 · movement</span>
+      <h2>route, orbit &amp; wander</h2>
+      <p>follow multi-point routes, circle around a spot, or let it wander naturally.</p>
+    </div>
+    <div class="info-card">
+      <span class="card-meta">04 · tuning</span>
+      <h2>signal &amp; drift controls</h2>
+      <p>adjust update interval, drift, altitude variation, and accuracy.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page-content">
+  <div class="about-panel">
+    <p class="section-kicker">how to set it up</p>
+    <ol class="zc-steps">
+      <li>install <code>ZeroCoord.apk</code> on your android device (android 7.0+).</li>
+      <li>open <code>Developer options → Select mock location app → ZeroCoord</code>.</li>
+      <li>pick a mode on the map, adjust your speed or drift settings, and start.</li>
+    </ol>
+    <p class="section-kicker" style="margin-top:24px">what's in v1.0</p>
+    <ul class="zc-notes" id="zc-notes">
+      <li>initial android release (v1.0)</li>
+      <li>lock, vector joystick, route, orbit, and wander coordinate modes</li>
+      <li>openstreetmap view with a custom pin reticle</li>
+      <li>adjustable update interval, drift, altitude variation, and accuracy</li>
+    </ul>
+    <p class="about-text" style="margin-top:20px">found a bug or have an idea for zerocoord? <a href="contact.html?topic=question" style="text-decoration:underline;text-underline-offset:3px">send a ticket →</a></p>
+  </div>
+</section>
+</main>
+<div class="music-player music-player-global" aria-label="background music player">
+<audio id="background-audio" preload="metadata" autoplay loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio>
+<button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button>
+<div class="music-details"><p class="music-eyebrow">music</p><p class="music-title">moog city <span>· slowed + reverb</span></p><p class="music-status" id="music-status" aria-live="polite">tap play if your browser blocks autoplay</p><div class="music-timeline"><span class="music-time" id="music-current-time">0:00</span><input class="music-seek" id="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="seek through music"><span class="music-time" id="music-duration">0:00</span></div></div>
+<label class="music-volume-control"><span class="visually-hidden">music volume</span><span class="volume-symbol" aria-hidden="true">volume</span><input id="music-volume" type="range" min="0" max="100" value="30" aria-label="music volume"></label></div><footer class="site-footer"><span class="footer-line"></span><a href="index.html" class="footer-domain">DONIDONKA.INFO</a><span class="footer-line"></span><p class="footer-note">made by donidonka · <a href="updates.html">site updates</a></p></footer></div></body></html>

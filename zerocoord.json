@@ -1,0 +1,20 @@
+{
+  "app": "ZeroCoord",
+  "package": "info.donidonka.zerocoord",
+  "versionName": "1.0",
+  "versionCode": 1,
+  "minAndroid": "7.0 (API 24)",
+  "sizeBytes": 2920909,
+  "sizeLabel": "2.79 MB",
+  "sha256": "d678e981cf40e46968781241ecbcae5a4d5a214f3cda82dc04a70264e702b96e",
+  "apkUrl": "https://donidonka.info/ZeroCoord.apk",
+  "apkFile": "ZeroCoord.apk",
+  "released": "2026-12-16",
+  "iosStatus": "coming soon",
+  "notes": [
+    "initial android release (v1.0)",
+    "lock, vector joystick, route, orbit, and wander coordinate modes",
+    "openstreetmap view with a custom pin reticle",
+    "adjustable update interval, drift, altitude variation, and accuracy"
+  ]
+}

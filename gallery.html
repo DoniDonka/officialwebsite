@@ -6,6 +6,7 @@
 <title>gallery — donidonka</title>
 <meta name="description" content="a small visual gallery for projects and website details.">
 <meta name="theme-color" content="#030405">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -41,16 +42,24 @@
 <a class="nav-link" href="index.html">home</a><a class="nav-link" href="projects.html">projects</a><a class="nav-link" href="links.html">links</a><a class="nav-link" href="about.html">about</a><a class="nav-link" href="gallery.html">gallery</a><a class="nav-link" href="updates.html">updates</a><a class="nav-link" href="contact.html">contact</a>
 </nav></header><main>
 <section class="page-hero"><div class="page-label">/ GALLERY</div><h1>bits &amp; pieces.</h1><p>a few details from the projects and the site itself. no fake screenshots, just the actual builds.</p></section>
-<section class="page-content"><div class="gallery-grid">
+<section class="page-content">
+<div class="gallery-filters" id="gallery-filters" aria-label="filter gallery">
+  <button class="project-filter is-active" type="button" data-gallery-filter="all" aria-pressed="true">all</button>
+  <button class="project-filter" type="button" data-gallery-filter="projects" aria-pressed="false">projects</button>
+  <button class="project-filter" type="button" data-gallery-filter="artwork" aria-pressed="false">artwork</button>
+</div>
+<div class="gallery-section" data-gallery-group="projects"><div class="gallery-grid">
 <a class="gallery-tile gallery-project" href="https://github.com/DoniDonka/SecureText" target="_blank" rel="noopener noreferrer"><div class="gallery-art gallery-securetext">ST<span>.</span></div><span>01 / SecureText</span><small>chat · rules · admin tools</small></a>
 <a class="gallery-tile gallery-project" href="https://github.com/DoniDonka" target="_blank" rel="noopener noreferrer"><div class="gallery-art gallery-neurux">NX<span>.</span></div><span>02 / Neurux</span><small>python · windows · system info</small></a>
 <a class="gallery-tile gallery-project" href="https://github.com/DoniDonka/websitestest" target="_blank" rel="noopener noreferrer"><div class="gallery-art gallery-ckrp">CK<span>.</span></div><span>03 / CK:RP tools</span><small>api · records · web interface</small></a>
 <a class="gallery-tile gallery-project" href="https://github.com/DoniDonka/officialwebsite" target="_blank" rel="noopener noreferrer"><div class="gallery-art gallery-site">D<span>/</span></div><span>04 / donidonka.info</span><small>this site · html · css · js</small></a>
-</div>
-<h2 class="gallery-heading">the artwork</h2><div class="gallery-grid">
-<figure class="gallery-tile gallery-image"><img src="assets/profile-rifle-original.jpg" width="160" height="160" loading="lazy" decoding="async" alt="my original pencil-rifle picture, grey on white with a soft shadow underneath" data-caption="the original profile picture, untouched"><figcaption><span>05 / profile picture</span><small>the original, untouched</small></figcaption></figure>
-<figure class="gallery-tile gallery-image gallery-image-line"><img src="assets/rifle.svg" width="240" height="240" loading="lazy" decoding="async" alt="the rifle line drawing used as the faint watermark behind every page" data-caption="the watermark behind every page"><figcaption><span>06 / site watermark</span><small>the faint rifle behind every page</small></figcaption></figure>
-</div></section></main>
+<a class="gallery-tile gallery-project" href="zerocoord.html"><div class="gallery-art gallery-zerocoord">ZC<span>.</span></div><span>05 / ZeroCoord</span><small>android · kotlin · openstreetmap</small></a>
+</div></div>
+<div class="gallery-section" data-gallery-group="artwork"><h2 class="gallery-heading">the artwork</h2><div class="gallery-grid">
+<figure class="gallery-tile gallery-image"><img src="assets/profile-rifle-original.jpg" width="160" height="160" loading="lazy" decoding="async" alt="my original pencil-rifle picture, grey on white with a soft shadow underneath" data-caption="the original profile picture, untouched"><figcaption><span>06 / profile picture</span><small>the original, untouched</small></figcaption></figure>
+<figure class="gallery-tile gallery-image gallery-image-line"><img src="assets/rifle.svg" width="240" height="240" loading="lazy" decoding="async" alt="the rifle line drawing used as the faint watermark behind every page" data-caption="the watermark behind every page"><figcaption><span>07 / site watermark</span><small>the faint rifle behind every page</small></figcaption></figure>
+<figure class="gallery-tile gallery-image"><img src="zerocoord-icon.svg" width="108" height="108" loading="lazy" decoding="async" alt="ZeroCoord app icon on dark coordinate grid" data-caption="zerocoord android app icon"><figcaption><span>08 / ZeroCoord icon</span><small>kotlin app · grid &amp; reticle</small></figcaption></figure>
+</div></div></section></main>
 <div class="music-player music-player-global" aria-label="background music player">
 <audio id="background-audio" preload="metadata" autoplay loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio>
 <button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button>

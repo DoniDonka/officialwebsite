@@ -6,6 +6,7 @@
 <title>contact — donidonka</title>
 <meta name="description" content="ways to reach out about projects and other stuff.">
 <meta name="theme-color" content="#030405">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -59,7 +60,7 @@
 <div class="field"><label for="t-message">message</label><textarea id="t-message" name="message" rows="7" maxlength="2000" required aria-describedby="err-message t-count"></textarea><p class="field-meta"><span id="t-count">0 / 2000</span><span id="t-draft"></span></p><p class="field-err" id="err-message" role="alert"></p></div>
 <div class="field" id="t-reply-wrap"><label for="t-reply" id="t-reply-l">how can i reply? <span class="opt" id="t-reply-opt">(optional)</span></label><input id="t-reply" name="reply" maxlength="120" placeholder="an email, or a discord / github name" aria-describedby="err-reply"><p class="field-err" id="err-reply" role="alert"></p></div>
 <div id="t-adv-more" class="adv-box" hidden>
-<div class="adv-group" data-for="question idea" hidden><div class="field"><label for="t-proj">which project</label><select id="t-proj" name="project"><option>SecureText</option><option>Neurux</option><option>CK:RP tools</option><option>donidonka.info</option><option>none of these / general</option></select></div></div>
+<div class="adv-group" data-for="question idea" hidden><div class="field"><label for="t-proj">which project</label><select id="t-proj" name="project"><option>SecureText</option><option>Neurux</option><option>CK:RP tools</option><option>ZeroCoord</option><option>donidonka.info</option><option>none of these / general</option></select></div></div>
 <div class="adv-group" data-for="bug" hidden>
 <div class="field"><label for="t-page">where did it happen <span class="opt">(page or link)</span></label><input type="url" id="t-page" name="page_affected" maxlength="300" placeholder="https://donidonka.info/…"></div>
 <div class="field"><label for="t-steps">how do i make it happen again</label><textarea id="t-steps" name="steps_to_reproduce" maxlength="1500" rows="4" style="min-height:90px" placeholder="1. open…&#10;2. click…"></textarea></div>

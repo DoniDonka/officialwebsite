@@ -8,6 +8,7 @@
     <title>donidonka — personal site</title>
     <meta name="description" content="the personal website of DoniDonka. Web development, Python, projects, and links.">
     <meta name="theme-color" content="#030405">
+<meta name="referrer" content="strict-origin-when-cross-origin">
     <meta property="og:title" content="DoniDonka">
     <meta property="og:description" content="Web development, Python, automation, and projects.">
     <meta property="og:type" content="website">
@@ -78,6 +79,12 @@
                 d="M10 13.5a4.5 4.5 0 0 0 6.36 0l3-3A4.5 4.5 0 0 0 13 4.14l-1.72 1.72M14 10.5a4.5 4.5 0 0 0-6.36 0l-3 3A4.5 4.5 0 0 0 11 19.86l1.72-1.72"
                 fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
         </symbol>
+
+        <symbol id="icon-reticle" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </symbol>
     </svg>
 
     <div class="site-shell">
@@ -107,7 +114,7 @@
 
                 <div class="terminal-panel terminal-left">
                     <p><span class="terminal-prompt">&gt;</span> user: DoniDonka</p>
-                    <p><span class="terminal-prompt">&gt;</span> focus: web / python</p>
+                    <p><span class="terminal-prompt">&gt;</span> focus: web / python / android</p>
                     <p><span class="terminal-prompt">&gt;</span> mode: building</p>
                 </div>
 
@@ -260,6 +267,21 @@
                     </svg>
                 </a>
 
+                <a class="link-card v2-only" href="zerocoord.html">
+                    <span class="card-icon">
+                        <svg>
+                            <use href="#icon-reticle"></use>
+                        </svg>
+                    </span>
+                    <span class="card-copy">
+                        <span class="card-title">ZeroCoord</span>
+                        <span class="card-description">android app · v1.0 apk</span>
+                    </span>
+                    <svg class="card-arrow">
+                        <use href="#icon-arrow"></use>
+                    </svg>
+                </a>
+
             </section>
 
             <section class="status-strip" aria-label="Current status">
@@ -267,7 +289,7 @@
                 <div class="status-item"><span class="status-label">your visits here</span><strong id="visit-counter">0</strong></div>
                 <div class="status-item"><span class="status-dot"></span><span>status</span><strong>building stuff</strong></div>
                 <div class="status-item"><span class="status-label">currently</span><strong>the internet</strong></div>
-                <div class="status-item"><span class="status-label">working on</span><strong>web / python</strong></div>
+                <div class="status-item"><span class="status-label">working on</span><strong>web / python / android</strong></div>
                 <div class="status-item"><span class="status-label">site</span><strong>donidonka.info</strong></div>
             </section>
 
@@ -278,14 +300,15 @@
                     <a href="gallery.html"><span class="directory-number">02</span><span><strong>gallery</strong><small>visuals and project shots</small></span><span class="directory-arrow">↗</span></a>
                     <a href="updates.html"><span class="directory-number">03</span><span><strong>updates</strong><small>changes to the site</small></span><span class="directory-arrow">↗</span></a>
                     <a href="links.html"><span class="directory-number">04</span><span><strong>links</strong><small>places to find me online</small></span><span class="directory-arrow">↗</span></a>
+                    <a href="zerocoord.html"><span class="directory-number">05</span><span><strong>zerocoord</strong><small>android app · v1.0 apk + ios soon</small></span><span class="directory-arrow">↗</span></a>
                 </div>
             </section>
 
             <section class="content-section v2-only" id="numbers">
                 <div class="section-heading"><span class="section-index">02</span><h2>by the numbers</h2><span class="section-line"></span></div>
                 <div class="home-stats-grid">
-                    <div class="home-stat"><span class="home-stat-num" data-count="25" data-suffix="+">25+</span><span class="home-stat-label">projects shipped</span><span class="home-stat-sub">web, tools, scripts &amp; experiments</span></div>
-                    <div class="home-stat"><span class="home-stat-num" data-count="6" data-suffix="+">6+</span><span class="home-stat-label">years coding</span><span class="home-stat-sub">building, breaking, fixing</span></div>
+                    <div class="home-stat"><span class="home-stat-num" data-count="25" data-suffix="+">25+</span><span class="home-stat-label">projects shipped</span><span class="home-stat-sub">web, apps, bots &amp; tools</span></div>
+                    <div class="home-stat"><span class="home-stat-num" data-count="6" data-suffix="+">6+</span><span class="home-stat-label">years coding</span><span class="home-stat-sub">started in 2020</span></div>
                     <div class="home-stat"><span class="home-stat-num" data-count="5" data-suffix="">5</span><span class="home-stat-label">languages spoken</span><span class="home-stat-sub">en · ru · uz · tg · de</span></div>
                     <div class="home-stat"><span class="home-stat-num" data-count="5" data-suffix="+">5+</span><span class="home-stat-label">platforms</span><span class="home-stat-sub">web · roblox · python · android · discord</span></div>
                 </div>
@@ -342,6 +365,13 @@
                         <h3>CK:RP tools</h3>
                         <p>a small web interface and api for looking up player records and blacklist details.</p>
                         <div class="project-tags"><span>fastapi</span><span>api</span><span>web</span></div>
+                    </a>
+                    <a class="project-card v2-only" href="zerocoord.html">
+                        <div class="project-card-top"><span class="project-number">PROJECT / 04</span><span class="project-open">↗</span></div>
+                        <div class="project-glyph">ZC<span>.</span></div>
+                        <h3>ZeroCoord</h3>
+                        <p>an android mock-location utility built in kotlin with openstreetmap, a vector joystick, and five coordinate modes. ios coming soon.</p>
+                        <div class="project-tags"><span>kotlin</span><span>android</span><span>ios soon</span></div>
                     </a>
                 </div>
             </section>

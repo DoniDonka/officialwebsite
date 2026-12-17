@@ -427,6 +427,7 @@ window.ddReady(window.ddInitMain);
             if (lightbox.open && shots.length > 1) { if (event.key === "ArrowRight") show(shotIndex + 1); if (event.key === "ArrowLeft") show(shotIndex - 1); }
             if (event.altKey && event.key.toLowerCase() === "h") window.ddGo("index.html");
             if (event.altKey && event.key.toLowerCase() === "p") window.ddGo("projects.html");
+            if (event.altKey && event.key.toLowerCase() === "z") window.ddGo("zerocoord.html");
         };
         document.addEventListener("keydown", onKeydown);
         window.__ddCleanup.push(() => document.removeEventListener("keydown", onKeydown));

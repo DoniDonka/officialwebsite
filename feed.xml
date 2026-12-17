@@ -7,11 +7,11 @@
   <updated>2026-12-16T22:00:00Z</updated>
   <author><name>DoniDonka</name></author>
   <entry>
-    <title>winter overhaul, settings &amp; fixes</title>
-    <link href="https://donidonka.info/updates.html#winter-overhaul-settings-fixes"/>
-    <id>https://donidonka.info/updates.html#winter-overhaul-settings-fixes</id>
+    <title>winter overhaul, zerocoord v1.0 &amp; fixes</title>
+    <link href="https://donidonka.info/updates.html#winter-overhaul-zerocoord-v1-0-fixes"/>
+    <id>https://donidonka.info/updates.html#winter-overhaul-zerocoord-v1-0-fixes</id>
     <updated>2026-12-16T22:00:00Z</updated>
-    <summary>added light snow on every page with a toggle at the bottom, fixed the live music visualizer so it reacts in both full and mini player modes, added a settings menu with a switch between the new look and classic mode, added home stats, updated about, and fixed page-swap bugs.</summary>
+    <summary>added light snow on every page with a toggle at the bottom, launched ZeroCoord v1.0 with its own page (apk download, sha-256 checksum, zerocoord.json update manifest, ios coming soon), fixed the live music visualizer (compact bars + expandable vis strip), added gallery filters, a settings menu with a classic mode toggle, home stats, updated about, and page-swap fixes.</summary>
   </entry>
   <entry>
     <title>advanced mode for tickets</title>
