@@ -1,0 +1,186 @@
+/* (data-version is repeated in the selectors on purpose, so the beta wins over the normal styles)
+   new ui beta: the look from the old overhaul zip, on top of the real site. only applies while version = beta.
+   nothing in here touches the new or classic versions. */
+html:not([data-version="beta"]) .beta-only { display:none !important; }
+html[data-version="beta"][data-version][data-version] .not-beta { display:none !important; }
+
+html[data-version="beta"][data-version][data-version] {
+    --b-bg:#0b0b0c; --b-panel:#121214; --b-line:#26262b; --b-text:#e6e6e6; --b-soft:#c9c9ce; --b-muted:#92929b; --b-accent:var(--dd-accent-text, #f2f2f2);
+    --b-ease:cubic-bezier(.2,.7,.2,1); --content-width:920px; --background:#0b0b0c; --text:#e6e6e6; --muted:#92929b;
+}
+html[data-version="beta"][data-version][data-version].high-contrast { --b-line:#5a5a62; --b-muted:#c9c9cf; --b-soft:#f0f0f0; --b-text:#fff; }
+html[data-version="beta"][data-version][data-version] body { background:var(--b-bg); color:var(--b-text); font-size:15px; font-weight:300; }
+html[data-version="beta"][data-version][data-version] .site-shell { padding-bottom:86px; }
+html[data-version="beta"][data-version][data-version] .site-shell::before { background:var(--b-bg); }
+html[data-version="beta"][data-version][data-version] .site-shell::after,
+html[data-version="beta"][data-version][data-version] .dd-stars i,
+html[data-version="beta"][data-version][data-version] .hero::before,
+html[data-version="beta"][data-version][data-version] .terminal-panel,
+html[data-version="beta"][data-version][data-version] .hero-pill,
+html[data-version="beta"][data-version][data-version] .eyebrow,
+html[data-version="beta"][data-version][data-version] .scroll-cue,
+html[data-version="beta"][data-version][data-version] .brand-mark,
+html[data-version="beta"][data-version][data-version] .section-index,
+html[data-version="beta"][data-version][data-version] .section-line { display:none; }
+html[data-version="beta"][data-version][data-version] body::before { opacity:.09; }
+.beta-stars { position:fixed; inset:0; z-index:-1; pointer-events:none; }
+html:not([data-version="beta"]) .beta-stars { display:none; }
+
+/* top bar: full width, plain text links */
+html[data-version="beta"][data-version][data-version] .site-header { position:sticky; top:0; z-index:60; width:100%; max-width:none; min-height:60px; margin:0; padding:0 28px; gap:20px; border:0; border-bottom:1px solid var(--b-line); background:var(--b-bg); box-shadow:none; backdrop-filter:none; }
+html[data-version="beta"][data-version][data-version] .site-header.is-scrolled { border-color:var(--b-line); box-shadow:none; }
+html[data-version="beta"][data-version][data-version] .brand-name { color:var(--b-text); font-size:15px; font-weight:600; letter-spacing:.04em; text-transform:lowercase; }
+html[data-version="beta"][data-version][data-version] .main-nav { margin-left:auto; gap:18px; }
+html[data-version="beta"][data-version][data-version] .main-nav .nav-link { padding:8px 0; background:none; color:var(--b-muted); font-size:14px; letter-spacing:0; }
+html[data-version="beta"][data-version][data-version] .nav-link::before, html[data-version="beta"][data-version][data-version] .nav-link:not(.has-new)::after { content:none; }
+html[data-version="beta"][data-version][data-version] .main-nav .nav-link:hover, html[data-version="beta"][data-version][data-version] .main-nav .nav-link.active { color:var(--b-accent); }
+html[data-version="beta"][data-version][data-version] .site-preferences { margin-left:0; }
+html[data-version="beta"][data-version][data-version] .quiet-toggle, html[data-version="beta"][data-version][data-version] .mobile-menu-toggle { border:1px solid var(--b-line); border-radius:4px; background:transparent; color:var(--b-muted); font-size:12px; padding:6px 12px; }
+
+/* page frame */
+html[data-version="beta"][data-version][data-version] .page-hero, html[data-version="beta"][data-version][data-version] .page-content, html[data-version="beta"][data-version][data-version] .content-section,
+html[data-version="beta"][data-version][data-version] .link-grid, html[data-version="beta"][data-version][data-version] .status-strip, html[data-version="beta"][data-version][data-version] .page-pager { width:min(920px, calc(100% - 56px)); max-width:none; margin-inline:auto; }
+html[data-version="beta"][data-version][data-version] .page-hero { margin-top:56px; margin-bottom:36px; }
+html[data-version="beta"][data-version][data-version] .page-hero h1 { color:var(--b-text); font-size:clamp(2rem, 5vw, 3.2rem); font-weight:500; letter-spacing:-.01em; line-height:1.25; animation:beta-rise .6s var(--b-ease) both; }
+html[data-version="beta"][data-version][data-version] .page-hero p { color:var(--b-muted); font-size:15px; line-height:1.75; }
+html[data-version="beta"][data-version][data-version] .page-hero::after { content:none; }
+html[data-version="beta"][data-version][data-version] .page-label, html[data-version="beta"][data-version][data-version] .section-kicker, html[data-version="beta"][data-version][data-version] .card-meta, html[data-version="beta"][data-version][data-version] .featured-label { color:var(--b-muted); font-size:12px; letter-spacing:0; text-transform:lowercase; }
+html[data-version="beta"][data-version][data-version] .site-shell > main { animation:beta-rise .6s var(--b-ease) both; }
+@keyframes beta-rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+html[data-version="beta"][data-version][data-version] .section-heading { margin-bottom:18px; }
+html[data-version="beta"][data-version][data-version] .section-heading h2 { color:var(--b-text); font-size:1.35rem; font-weight:500; letter-spacing:-.01em; }
+
+/* home, in the old order */
+html[data-version="beta"][data-version][data-version] main:has(> .hero) { display:flex; flex-direction:column; }
+html[data-version="beta"][data-version][data-version] main > .hero { order:1; } html[data-version="beta"][data-version][data-version] main > #numbers { order:2; } html[data-version="beta"][data-version][data-version] main > #now { order:3; }
+html[data-version="beta"][data-version][data-version] main > #latest { order:4; } html[data-version="beta"][data-version][data-version] main > #projects { order:5; } html[data-version="beta"][data-version][data-version] main > #github-live { order:6; }
+html[data-version="beta"][data-version][data-version] main > #about { order:7; } html[data-version="beta"][data-version][data-version] main > .link-grid { order:8; } html[data-version="beta"][data-version][data-version] main > .status-strip { order:9; }
+html[data-version="beta"][data-version][data-version] .hero { display:block; width:min(920px, calc(100% - 56px)); min-height:0; margin:0 auto; padding:72px 0 64px; background:none; }
+html[data-version="beta"][data-version][data-version] .profile { display:block; width:100%; max-width:none; padding-right:220px; text-align:left; animation:none; opacity:1; transform:none; }
+html[data-version="beta"][data-version][data-version] .avatar { position:absolute; right:0; top:6px; width:170px; height:170px; margin:0; border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); box-shadow:none; }
+html[data-version="beta"][data-version][data-version] .avatar::before, html[data-version="beta"][data-version][data-version] .avatar::after { content:none; }
+html[data-version="beta"][data-version][data-version] .profile h1 { font-size:clamp(2rem, 5vw, 3.2rem); font-weight:500; letter-spacing:-.01em; line-height:1.3; }
+.beta-tag { margin-bottom:14px; color:var(--b-muted, #92929b); font-size:13px; }
+.beta-blink::after { content:"_"; animation:cursor-blink 1s steps(2, start) infinite; }
+html[data-version="beta"][data-version][data-version] .profile-description { max-width:58ch; margin-top:14px; color:var(--b-soft); font-size:15px; line-height:1.7; }
+html[data-version="beta"][data-version][data-version] .hero-actions { justify-content:flex-start; gap:12px; margin-top:24px; }
+
+/* buttons */
+html[data-version="beta"][data-version][data-version] .primary-action, html[data-version="beta"][data-version][data-version] .secondary-action, html[data-version="beta"][data-version][data-version] .contact-link,
+html[data-version="beta"][data-version][data-version] .lab-controls button, html[data-version="beta"][data-version][data-version] .faq-tools button, html[data-version="beta"][data-version][data-version] .copy-btn, html[data-version="beta"][data-version][data-version] .copy-page-link,
+html[data-version="beta"][data-version][data-version] .adv-toggle button, html[data-version="beta"][data-version][data-version] .project-filter, html[data-version="beta"][data-version][data-version] .project-sort, html[data-version="beta"][data-version][data-version] .pad-tools > button {
+    border:1px solid var(--b-line); border-radius:4px; background:transparent; color:var(--b-muted); font-size:13px; font-weight:400; box-shadow:none; transition:background .2s, color .2s, border-color .2s; }
+html[data-version="beta"][data-version][data-version] .primary-action, html[data-version="beta"][data-version][data-version] .secondary-action { min-height:44px; padding:0 18px; gap:14px; font-size:15px; }
+html[data-version="beta"][data-version][data-version] .primary-action, html[data-version="beta"][data-version][data-version] #t-send { border-color:var(--b-accent); color:var(--b-accent); }
+html[data-version="beta"][data-version][data-version] .primary-action span, html[data-version="beta"][data-version][data-version] .secondary-action span { color:inherit; }
+html[data-version="beta"][data-version][data-version] .primary-action:hover, html[data-version="beta"][data-version][data-version] #t-send:hover:not(:disabled) { border-color:var(--b-accent); background:var(--b-accent); color:var(--b-bg); transform:none; box-shadow:none; }
+html[data-version="beta"][data-version][data-version] .primary-action:hover span { color:var(--b-bg); }
+html[data-version="beta"][data-version][data-version] .secondary-action:hover, html[data-version="beta"][data-version][data-version] .copy-btn:hover, html[data-version="beta"][data-version][data-version] .lab-controls button:hover:not(:disabled) { border-color:var(--b-muted); background:var(--b-muted); color:var(--b-bg); transform:none; }
+html[data-version="beta"][data-version][data-version] .project-filter:hover, html[data-version="beta"][data-version][data-version] .project-filter.is-active, html[data-version="beta"][data-version][data-version] .project-sort:hover, html[data-version="beta"][data-version][data-version] .project-sort[aria-pressed="true"],
+html[data-version="beta"][data-version][data-version] .lab-controls button[aria-pressed="true"] { border-color:var(--b-muted); background:transparent; color:var(--b-accent); }
+
+/* flat cards */
+html[data-version="beta"][data-version][data-version] .info-card, html[data-version="beta"][data-version][data-version] .project-card, html[data-version="beta"][data-version][data-version] .about-panel, html[data-version="beta"][data-version][data-version] .home-stat, html[data-version="beta"][data-version][data-version] .gallery-tile,
+html[data-version="beta"][data-version][data-version] .gh-card, html[data-version="beta"][data-version][data-version] .featured-release, html[data-version="beta"][data-version][data-version] .status-strip, html[data-version="beta"][data-version][data-version] .project-tools, html[data-version="beta"][data-version][data-version] .stat,
+html[data-version="beta"][data-version][data-version] .faq-list details, html[data-version="beta"][data-version][data-version] .copy-box, html[data-version="beta"][data-version][data-version] .lang-grid > div, html[data-version="beta"][data-version][data-version] .stack-cards > div, html[data-version="beta"][data-version][data-version] .zc-spec-grid > div,
+html[data-version="beta"][data-version][data-version] .stack-chip, html[data-version="beta"][data-version][data-version] .swatch, html[data-version="beta"][data-version][data-version] .tool, html[data-version="beta"][data-version][data-version] .version-card, html[data-version="beta"][data-version][data-version] .check-row {
+    border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); box-shadow:none; backdrop-filter:none; }
+html[data-version="beta"][data-version][data-version] a.info-card:hover, html[data-version="beta"][data-version][data-version] .project-card:hover, html[data-version="beta"][data-version][data-version] .gallery-tile:hover, html[data-version="beta"][data-version][data-version] .gh-card:hover, html[data-version="beta"][data-version][data-version] .home-stat:hover { border-color:#44444d; background:var(--b-panel); }
+html[data-version="beta"][data-version][data-version] .info-card::after, html[data-version="beta"][data-version][data-version] .project-card::after, html[data-version="beta"][data-version][data-version] .gallery-tile::after, html[data-version="beta"][data-version][data-version] .link-card::after { content:none; }
+html[data-version="beta"][data-version][data-version] .info-card h2, html[data-version="beta"][data-version][data-version] .info-card h3, html[data-version="beta"][data-version][data-version] .project-card h3, html[data-version="beta"][data-version][data-version] .gh-top strong { color:var(--b-text); font-size:1.05rem; font-weight:500; }
+html[data-version="beta"][data-version][data-version] .info-card p, html[data-version="beta"][data-version][data-version] .project-card p, html[data-version="beta"][data-version][data-version] .gh-card p, html[data-version="beta"][data-version][data-version] .about-text, html[data-version="beta"][data-version][data-version] .featured-copy p { color:var(--b-soft); font-size:14px; line-height:1.7; }
+html[data-version="beta"][data-version][data-version] .home-stats-grid { gap:16px; }
+html[data-version="beta"][data-version][data-version] .home-stat-num { color:var(--b-accent); font-size:2rem; font-weight:500; letter-spacing:-.02em; }
+html[data-version="beta"][data-version][data-version] .home-stat-label { color:var(--b-muted); font-size:13px; }
+html[data-version="beta"][data-version][data-version] .project-tags span, html[data-version="beta"][data-version][data-version] .tag { border-color:var(--b-line); border-radius:4px; background:transparent; color:var(--b-muted); font-size:12px; }
+html[data-version="beta"][data-version][data-version] .project-glyph { color:var(--b-text); font-weight:500; }
+
+/* what's here = a grid of cards, like the old home page */
+html[data-version="beta"][data-version][data-version] .quick-directory { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; border:0; }
+html[data-version="beta"][data-version][data-version] .quick-directory a { display:block; padding:22px; border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); transition:border-color .3s; }
+html[data-version="beta"][data-version][data-version] .quick-directory a:hover { padding:22px; border-color:#44444d; background:var(--b-panel); }
+html[data-version="beta"][data-version][data-version] .directory-number, html[data-version="beta"][data-version][data-version] .directory-arrow { display:none; }
+html[data-version="beta"][data-version][data-version] .quick-directory strong { font-size:1.05rem; } html[data-version="beta"][data-version][data-version] .quick-directory small { color:var(--b-muted); font-size:14px; }
+
+/* timeline, used by updates and by "latest" on the home page */
+html[data-version="beta"][data-version][data-version] .update-list, html[data-version="beta"][data-version][data-version] #latest-list { margin-left:4px; padding-left:22px; border:0; border-left:1px solid var(--b-line); gap:26px; }
+html[data-version="beta"][data-version][data-version] .update-item { padding:0; }
+html[data-version="beta"][data-version][data-version] .update-item::before, html[data-version="beta"][data-version][data-version] .latest-row::before { content:""; position:absolute; left:-27px; top:8px; width:9px; height:9px; border-radius:50%; background:var(--b-accent); box-shadow:none; }
+html[data-version="beta"][data-version][data-version] .update-date, html[data-version="beta"][data-version][data-version] .latest-row span { color:var(--b-muted); font-size:12px; letter-spacing:0; text-transform:lowercase; }
+html[data-version="beta"][data-version][data-version] .update-item h2 { color:var(--b-text); font-size:1.05rem; } html[data-version="beta"][data-version][data-version] .update-item p { color:var(--b-soft); font-size:14px; line-height:1.75; }
+html[data-version="beta"][data-version][data-version] .latest-row { position:relative; display:block; padding:0 0 22px; border:0; }
+html[data-version="beta"][data-version][data-version] .latest-row strong { display:block; margin-top:2px; color:var(--b-soft); font-size:15px; font-weight:300; }
+
+/* projects and links are plain rows with a line between them */
+html[data-version="beta"][data-version][data-version] .project-filter-grid, html[data-version="beta"][data-version][data-version] .beta-rows { display:block; }
+html[data-version="beta"][data-version][data-version] .project-filter-grid .info-card, html[data-version="beta"][data-version][data-version] .beta-rows .info-card { display:block; min-height:0; padding:26px 0; border:0; border-bottom:1px solid var(--b-line); border-radius:0; background:transparent; transition:padding .2s var(--b-ease); }
+html[data-version="beta"][data-version][data-version] .project-filter-grid .info-card:last-child, html[data-version="beta"][data-version][data-version] .beta-rows .info-card:last-child { border-bottom:0; }
+html[data-version="beta"][data-version][data-version] .project-filter-grid a.info-card:hover, html[data-version="beta"][data-version][data-version] .beta-rows a.info-card:hover { padding-left:12px; background:transparent; transform:none; }
+html[data-version="beta"][data-version][data-version] .project-status { border-top:0; padding-top:0; font-size:12px; color:var(--b-muted); }
+html[data-version="beta"][data-version][data-version] .link-grid { display:block; margin-bottom:64px; }
+html[data-version="beta"][data-version][data-version] .link-card { min-height:0; padding:16px 4px; border:0; border-bottom:1px solid var(--b-line); background:transparent; box-shadow:none; transition:padding .2s var(--b-ease); }
+html[data-version="beta"][data-version][data-version] .link-card:hover { padding-left:12px; background:transparent; transform:none; box-shadow:none; }
+html[data-version="beta"][data-version][data-version] .card-title { font-size:15px; font-weight:400; } html[data-version="beta"][data-version][data-version] .card-description { font-size:13px; color:var(--b-muted); }
+html[data-version="beta"][data-version][data-version] .status-strip { margin-top:0; }
+
+/* gallery: grey until you hover */
+html[data-version="beta"][data-version][data-version] .gallery-tile { padding:0; overflow:hidden; }
+html[data-version="beta"][data-version][data-version] .gallery-tile > span, html[data-version="beta"][data-version][data-version] .gallery-tile figcaption { padding:10px 14px 0; font-size:13px; color:var(--b-text); }
+html[data-version="beta"][data-version][data-version] .gallery-tile > small { padding:0 14px 14px; font-size:12px; color:var(--b-muted); } html[data-version="beta"][data-version][data-version] .gallery-tile figcaption { padding-bottom:14px; }
+
+/* forms */
+html[data-version="beta"][data-version][data-version] .field input, html[data-version="beta"][data-version][data-version] .field select, html[data-version="beta"][data-version][data-version] .field textarea, html[data-version="beta"][data-version][data-version] .project-tools input, html[data-version="beta"][data-version][data-version] .faq-tools input,
+html[data-version="beta"][data-version][data-version] .tool input, html[data-version="beta"][data-version][data-version] .tool textarea { border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); color:var(--b-text); font-size:15px; }
+html[data-version="beta"][data-version][data-version] .about-panel .field input, html[data-version="beta"][data-version][data-version] .about-panel .field select, html[data-version="beta"][data-version][data-version] .about-panel .field textarea, html[data-version="beta"][data-version][data-version] .project-tools input, html[data-version="beta"][data-version][data-version] .tool input, html[data-version="beta"][data-version][data-version] .tool textarea { background:var(--b-bg); }
+html[data-version="beta"][data-version][data-version] .ddf { --ddf-bg:var(--b-panel); --ddf-panel:var(--b-bg); --ddf-field:var(--b-bg); --ddf-line:var(--b-line); border-radius:4px; }
+html[data-version="beta"][data-version][data-version] .dd-settings-panel, html[data-version="beta"][data-version][data-version] .dd-update-modal, html[data-version="beta"][data-version][data-version] .dd-toast { border-color:var(--b-line); border-radius:6px; background:var(--b-panel); }
+
+/* player docked along the bottom, where the old one had its bar */
+html[data-version="beta"][data-version][data-version] .music-player-global { left:0; right:0; bottom:0; width:100%; max-width:none; padding:9px 28px; gap:12px; border:0; border-top:1px solid var(--b-line); border-radius:0; background:var(--b-bg); box-shadow:none; backdrop-filter:none; }
+html[data-version="beta"][data-version][data-version] .music-player-global.is-playing { border-color:var(--b-line); }
+html[data-version="beta"][data-version][data-version] .music-eyebrow, html[data-version="beta"][data-version][data-version] .music-status { display:none; }
+html[data-version="beta"][data-version][data-version] .music-details { display:flex; align-items:center; gap:20px; }
+html[data-version="beta"][data-version][data-version] .music-title { flex:none; margin:0; font-size:12px; font-weight:400; } html[data-version="beta"][data-version][data-version] .music-timeline { flex:1; margin:0; }
+html[data-version="beta"][data-version][data-version] .music-player-global button { border-radius:4px; }
+html[data-version="beta"][data-version][data-version] .music-player-global.is-mini { left:auto; width:auto; right:14px; bottom:14px; padding:8px 10px; border:1px solid var(--b-line); border-radius:4px; }
+html[data-version="beta"][data-version][data-version] .back-to-top { bottom:84px; right:28px; border-radius:4px; background:var(--b-bg); border-color:var(--b-line); }
+
+/* footer */
+html[data-version="beta"][data-version][data-version] .site-footer { justify-content:flex-start; width:100%; padding:20px 28px; gap:10px 18px; border-top:1px solid var(--b-line); animation:none; }
+html[data-version="beta"][data-version][data-version] .footer-line { display:none; } html[data-version="beta"][data-version][data-version] .footer-note { flex:1 1 auto; flex-basis:auto; margin:0; text-align:left; color:var(--b-muted); font-size:12px; }
+html[data-version="beta"][data-version][data-version] .footer-domain { color:var(--b-text); font-size:12px; letter-spacing:0; text-transform:lowercase; }
+html[data-version="beta"][data-version][data-version] .footer-links, html[data-version="beta"][data-version][data-version] .footer-tools { flex-basis:100%; justify-content:flex-start; margin:0; font-size:12px; }
+html[data-version="beta"][data-version][data-version] .copy-page-link { margin:0; }
+html[data-version="beta"][data-version][data-version] .footer-tools .reset-settings { padding:5px 10px; border:1px solid var(--b-line); border-radius:4px; text-decoration:none; }
+
+/* cursor: a dot, and a ring that catches up. beta.js only turns this on for a real mouse */
+#cursor-dot, #cursor-ring { position:fixed; left:0; top:0; z-index:3000; border-radius:50%; pointer-events:none; opacity:0; will-change:transform; }
+#cursor-dot { width:6px; height:6px; margin:-3px 0 0 -3px; background:var(--b-accent, #f2f2f2); }
+#cursor-ring { width:28px; height:28px; margin:-14px 0 0 -14px; }
+#cursor-ring::before { content:""; position:absolute; inset:0; border:1px solid #92929b; border-radius:50%; transition:transform .2s, border-color .2s; }
+#cursor-ring.hover::before { transform:scale(1.65); border-color:var(--b-accent, #f2f2f2); } #cursor-ring.click::before { transform:scale(.7); }
+html.beta-cursor #cursor-dot, html.beta-cursor #cursor-ring { opacity:1; }
+html.beta-cursor.cursor-away #cursor-dot, html.beta-cursor.cursor-away #cursor-ring { opacity:0; }
+html.beta-cursor body, html.beta-cursor body * { cursor:none !important; }
+/* keep the normal cursor where the drawn one can't go, or where you need to aim at text */
+html.beta-cursor dialog, html.beta-cursor dialog *, html.beta-cursor :fullscreen, html.beta-cursor :fullscreen *, html.beta-cursor iframe { cursor:auto !important; }
+html.beta-cursor input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]), html.beta-cursor textarea { cursor:text !important; }
+html.beta-cursor select { cursor:default !important; }
+
+@media (max-width: 1000px) and (min-width: 701px) { html[data-version="beta"][data-version][data-version] .main-nav { gap:12px; } html[data-version="beta"][data-version][data-version] .main-nav .nav-link { font-size:13px; } html[data-version="beta"][data-version][data-version] .site-header { gap:12px; padding:0 18px; } }
+@media (max-width: 700px) {
+    html[data-version="beta"][data-version][data-version] .page-hero, html[data-version="beta"][data-version][data-version] .page-content, html[data-version="beta"][data-version][data-version] .content-section, html[data-version="beta"][data-version][data-version] .link-grid, html[data-version="beta"][data-version][data-version] .status-strip, html[data-version="beta"][data-version][data-version] .hero { width:calc(100% - 36px); }
+    html[data-version="beta"][data-version][data-version] .site-header { padding:0 18px; }
+    html[data-version="beta"][data-version][data-version] .main-nav { margin:0; gap:0; } html[data-version="beta"][data-version][data-version] .main-nav .nav-link { padding:10px 0; text-align:left; }
+    html[data-version="beta"][data-version][data-version] .hero { padding:40px 0 44px; } html[data-version="beta"][data-version][data-version] .profile { padding:0; }
+    html[data-version="beta"][data-version][data-version] .avatar { position:relative; width:104px; height:104px; margin-bottom:24px; }
+    html[data-version="beta"][data-version][data-version] .quick-directory { grid-template-columns:1fr; gap:12px; }
+    html[data-version="beta"][data-version][data-version] .site-footer { padding:20px 18px; }
+    html[data-version="beta"][data-version][data-version] .music-player-global:not(.is-mini) { padding:10px 14px; } html[data-version="beta"][data-version][data-version] .music-details { flex-wrap:wrap; gap:4px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-version="beta"][data-version][data-version] .site-shell > main, html[data-version="beta"][data-version][data-version] .page-hero h1, .beta-blink::after { animation:none; } }
+
+html[data-version="beta"][data-version][data-version] .music-player-global.is-mini { max-width:calc(100% - 28px); }
+html[data-version="beta"][data-version][data-version] .is-mini .music-title { flex:0 1 auto; min-width:0; } html[data-version="beta"][data-version][data-version] .is-mini .music-details { min-width:0; overflow:hidden; }
+html[data-version="beta"][data-version][data-version] .info-card :is(.project-status, .repo-live, .card-meta) { display:block; }
+@media (hover: none) { .dd-settings-row.beta-only { display:none !important; } }

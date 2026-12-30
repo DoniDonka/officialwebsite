@@ -1,4 +1,4 @@
-window.ddGo=(href)=>{const a=document.querySelector('.main-nav a[href="'+href+'"]');if(a)a.click();else location.href=href;};
+window.ddGo=(href)=>{const a=document.createElement("a");a.href=href;document.body.appendChild(a);a.click();a.remove();};
 window.ddReady=(fn)=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",fn,{once:true}):fn();
 window.__ddCleanup=[];
 
@@ -319,7 +319,7 @@ window.ddReady(window.ddInitMain);
         if (header && !document.querySelector(".site-preferences")) {
             const tools = document.createElement("div");
             tools.className = "site-preferences";
-            tools.innerHTML = '<button type="button" class="quiet-toggle v2-only" id="dd-jump-btn" title="quick jump (ctrl+k)">jump</button><button type="button" class="quiet-toggle" id="dd-settings-btn" aria-expanded="false" aria-controls="dd-settings-panel" title="site settings">settings</button>';
+            tools.innerHTML = '<button type="button" class="quiet-toggle" id="dd-settings-btn" aria-expanded="false" aria-controls="dd-settings-panel" title="site settings">settings</button>';
             header.appendChild(tools);
         }
 

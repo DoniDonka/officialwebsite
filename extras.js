@@ -6,7 +6,23 @@
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
                     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
                     del: (k) => { try { localStorage.removeItem(k); } catch {} } };
-    const isClassic = () => (store.get("dd-version") || "new") === "classic";
+    const VERSIONS = ["new", "classic", "beta"];
+    const getVersion = () => { const v = store.get("dd-version"); return VERSIONS.includes(v) ? v : "new"; };
+    const isClassic = () => getVersion() === "classic";
+    const isBeta = () => getVersion() === "beta";
+    const OVERHAUL = "2026-12-v4";
+    // read before anything is counted, so the overhaul note only goes to people who were here before
+    const wasHereBefore = Boolean(store.get("dd-first")) || Number(store.get("donidonka-site-visits-v1") || 0) > 1;
+    const VERSION_NOTES = { new: "switched to the normal site.", classic: "back to the classic oct 2026 look.", beta: "this one is still being worked on. switch back any time in settings." };
+    if (!wasHereBefore) store.set("dd-overhaul-seen", OVERHAUL);   // first visit: nothing to compare it to, so no popup
+    window.ddGetVersion = getVersion;
+    window.ddSetVersion = (v, quiet) => {
+        if (!VERSIONS.includes(v)) return;
+        if (v === "new") store.del("dd-version"); else store.set("dd-version", v);
+        window.ddApplyVersion();
+        if (!quiet) window.ddToast("version: " + (v === "beta" ? "new ui beta" : v), VERSION_NOTES[v], 3200);
+    };
+    document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-set-version]"); if (b) window.ddSetVersion(b.dataset.setVersion); });
 
     window.ddToast = (title, msg, ms = 4500, href) => {
         let box = document.querySelector(".dd-toasts");
@@ -207,8 +223,10 @@
         const setLoop = (on) => { audio.loop = on; loop.setAttribute("aria-pressed", String(on)); loop.setAttribute("aria-label", on ? "loop is on, turn off" : "loop is off, turn on"); };
 
         p.append(visBtn, loop, mute, mini, visStrip);
-        const saved = store.get("dd-player-mini");
-        setMini(saved === null ? innerHeight < 520 : saved === "1");
+        // starts small so it doesn't sit on top of the page. classic keeps its old big player, beta docks it along the bottom
+        const applySize = () => { const saved = store.get("dd-player-mini");
+            setMini(saved !== null ? saved === "1" : isClassic() ? innerHeight < 520 : isBeta() ? innerWidth < 900 : true); };
+        applySize();
         mini.addEventListener("click", () => { const on = !p.classList.contains("is-mini"); setMini(on); store.set("dd-player-mini", on ? "1" : "0"); });
         mute.addEventListener("click", () => { audio.muted = !audio.muted; setMute(); draw(); });
         audio.addEventListener("volumechange", () => { setMute(); if (!audio.muted && !audio.paused) ensureAudio(); draw(); });
@@ -232,7 +250,7 @@
         syncPlayState();
         document.addEventListener("visibilitychange", draw);
         window.addEventListener("resize", () => { if (!visStrip.hidden) sizeCanvas(visCv, Math.max(200, visStrip.clientWidth || p.clientWidth - 24), 42); });
-        window.ddPlayerApi = { setMini, setLoop, syncVis, cycleVisStyle, getStyle: () => eqStyle, setStyle: (s) => { if (VIS_STYLES.includes(s)) { eqStyle = s; store.set("dd-eq-style", s); visLabel.textContent = s; draw(); } } };
+        window.ddPlayerApi = { setMini, applySize, setLoop, syncVis, cycleVisStyle, getStyle: () => eqStyle, setStyle: (s) => { if (VIS_STYLES.includes(s)) { eqStyle = s; store.set("dd-eq-style", s); visLabel.textContent = s; draw(); } } };
         syncVis();
         draw();
         document.addEventListener("keydown", (e) => {   // "k" plays/pauses
@@ -251,7 +269,7 @@
         audio.addEventListener("pause", () => { lastT = null; store.set("dd-listen", String(acc)); });
         setTimeout(() => { if (audio.paused && playBtn) playBtn.classList.add("is-attn"); }, 2400);
         audio.addEventListener("play", () => playBtn && playBtn.classList.remove("is-attn"));
-        setTimeout(() => { if (audio.paused && !sessionStorage.getItem("dd-music-toast")) { try { sessionStorage.setItem("dd-music-toast", "1"); } catch {} window.ddToast("music is paused", "your browser blocks autoplay with sound. press play on the player to start it."); } }, 2400);
+        setTimeout(() => { if (audio.paused && !window.ddUpdateNote && !sessionStorage.getItem("dd-music-toast")) { try { sessionStorage.setItem("dd-music-toast", "1"); } catch {} window.ddToast("music is paused", "your browser blocks autoplay with sound. press play on the player to start it."); } }, 2400);
         audio.addEventListener("error", () => { const s = document.getElementById("music-status"); if (s) { s.textContent = "couldn't load the music file"; s.classList.add("music-error"); } });
         document.addEventListener("keydown", (e) => {   // "m" mutes, unless you're typing
             if (e.key.toLowerCase() !== "m" || e.ctrlKey || e.metaKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
@@ -261,7 +279,7 @@
 
     async function whatsNew() {
         const link = document.querySelector('.main-nav a[href="updates.html"]'); if (!link) return;
-        const onPage = /updates\.html$/.test(location.pathname), key = "dd-seen-updates", seen = parseInt(store.get(key) || "0", 10);
+        const onPage = /updates\.html$/.test(location.pathname), key = "dd-seen-updates", seen = parseInt(store.get(key) || "0", 10); if (onPage) window.ddSeenBefore = seen;
         let count = 0;
         try { count = onPage ? document.querySelectorAll(".update-item").length : ((await (await fetch("updates.html")).text()).match(/class="update-item"/g) || []).length; } catch { return; }
         if (onPage || !seen) { if (count) store.set(key, String(count)); return; }
@@ -300,7 +318,7 @@
     function anchorsAndPager() {
         const used = new Set(Array.from(document.querySelectorAll("[id]")).map((n) => n.id));
         document.querySelectorAll("main h2").forEach((h) => {
-            if (h.closest("a") || h.querySelector(".anchor-btn")) return;
+            if (h.closest("a, .ddf") || h.querySelector(".anchor-btn")) return;
             if (!h.id) { let base = h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section", id = base, n = 2; while (used.has(id)) id = base + "-" + n++; h.id = id; used.add(id); }
             const b = document.createElement("button"); b.type = "button"; b.className = "anchor-btn"; b.textContent = "#"; b.setAttribute("aria-label", "copy link to this section");
             b.addEventListener("click", async () => { const url = location.origin + location.pathname + "#" + h.id;
@@ -349,15 +367,19 @@
     function secretPages() {
         if (document.getElementById("lab-canvas")) {
             if (window.ddLabInit) window.ddLabInit();
-            else if (!document.querySelector("script[data-lab]")) { const s = document.createElement("script"); s.src = "lab.js?v=20261217"; s.dataset.lab = "1"; s.onload = () => window.ddLabInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-lab]")) { const s = document.createElement("script"); s.src = "lab.js?v=20261230"; s.dataset.lab = "1"; s.onload = () => window.ddLabInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("pad-canvas")) {
             if (window.ddPadInit) window.ddPadInit();
-            else if (!document.querySelector("script[data-pad]")) { const s = document.createElement("script"); s.src = "pad.js?v=20261217"; s.dataset.pad = "1"; s.onload = () => window.ddPadInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-pad]")) { const s = document.createElement("script"); s.src = "pad.js?v=20261230"; s.dataset.pad = "1"; s.onload = () => window.ddPadInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("ticket-form")) {
             if (window.ddTicketInit) window.ddTicketInit();
-            else if (!document.querySelector("script[data-ticket]")) { const s = document.createElement("script"); s.src = "ticket.js?v=20261217"; s.dataset.ticket = "1"; s.onload = () => window.ddTicketInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-ticket]")) { const s = document.createElement("script"); s.src = "ticket.js?v=20261230"; s.dataset.ticket = "1"; s.onload = () => window.ddTicketInit(); document.head.appendChild(s); }
+        }
+        if (document.querySelector("[data-page]")) {
+            if (window.ddPagesInit) window.ddPagesInit();
+            else if (!document.querySelector("script[data-pages]")) { const s = document.createElement("script"); s.src = "pages.js?v=20261230"; s.dataset.pages = "1"; s.onload = () => window.ddPagesInit(); document.head.appendChild(s); }
         }
         const grid = document.querySelector(".stat-grid");
         if (grid && !grid.dataset.fx) {
@@ -381,7 +403,7 @@
             [localStorage, sessionStorage].forEach((st) => { try { Object.keys(st).filter((k) => /^(dd-|donidonka-)/.test(k)).forEach((k) => st.removeItem(k)); } catch {} });
             document.documentElement.classList.remove("high-contrast", "user-reduced-motion");
             const audio = document.getElementById("background-audio"), vol = document.getElementById("music-volume"); if (audio) { audio.volume = 0.3; audio.muted = false; } if (vol) vol.value = "30";
-            if (window.ddPlayerApi) { window.ddPlayerApi.setMini(innerHeight < 520); window.ddPlayerApi.setLoop(true); window.ddPlayerApi.setStyle && window.ddPlayerApi.setStyle("bars"); } renderSecretLinks(); window.ddApplyLook && window.ddApplyLook(); window.ddApplyVersion && window.ddApplyVersion();
+            if (window.ddPlayerApi) { window.ddPlayerApi.applySize(); window.ddPlayerApi.setLoop(true); window.ddPlayerApi.setStyle && window.ddPlayerApi.setStyle("bars"); } renderSecretLinks(); window.ddApplyLook && window.ddApplyLook(); window.ddApplyVersion && window.ddApplyVersion();
             window.ddToast("cleared", "everything this site stored on your device is gone.", 4000); }); }
     }
 
@@ -396,16 +418,18 @@
         if (window.ddSyncSettings) window.ddSyncSettings();
     };
     window.ddApplyVersion = () => {
-        const classic = isClassic(), r = document.documentElement;
-        if (classic) r.dataset.version = "classic"; else delete r.dataset.version;
+        const version = getVersion(), classic = version === "classic", r = document.documentElement;
+        if (version === "new") delete r.dataset.version; else r.dataset.version = version;
+        document.querySelectorAll("[data-set-version]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setVersion === version)));
         const vb = document.querySelector("[data-look=version]");
-        if (vb) vb.textContent = "version: " + (classic ? "classic" : "new");
+        if (vb) vb.textContent = "version: " + version;
         if (classic) {
             const modal = document.querySelector(".dd-update-modal");
             if (modal && modal.open) modal.close();
         }
         if (window.ddSnowApi) window.ddSnowApi.sync();
-        if (window.ddPlayerApi && window.ddPlayerApi.syncVis) window.ddPlayerApi.syncVis();
+        if (window.ddPlayerApi && window.ddPlayerApi.applySize) window.ddPlayerApi.applySize();
+        if (window.ddBetaSync) window.ddBetaSync();
         if (window.ddSyncSettings) window.ddSyncSettings();
     };
 
@@ -441,13 +465,14 @@
             if (!shouldRun()) { raf = 0; return; }
             ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = "#e6e6e6";
+            const big = isBeta() ? 1.5 : 1;
             for (const f of flakes) {
                 f.y += f.v;
                 f.x += Math.sin(f.y / 44 + f.p) * f.sway;
                 if (f.y > h + 8) Object.assign(f, spawn(false, f.r > 1.2));
                 if (f.x < -8) f.x = w + 8; else if (f.x > w + 8) f.x = -8;
-                ctx.globalAlpha = f.a;
-                ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = Math.min(1, f.a * big);
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r * big, 0, Math.PI * 2); ctx.fill();
             }
             ctx.globalAlpha = 1;
             raf = requestAnimationFrame(tick);
@@ -477,7 +502,8 @@
             panel.hidden = true;
             panel.innerHTML =
                 '<div class="dd-settings-head"><span>settings</span><button type="button" class="dd-settings-close" aria-label="close settings">×</button></div>' +
-                '<div class="dd-settings-row"><div><b>site version</b><small>classic = old oct 2026 look</small></div><div class="dd-seg"><button type="button" data-set="version" data-val="new">new</button><button type="button" data-set="version" data-val="classic">classic</button></div></div>' +
+                '<div class="dd-settings-row"><div><b>site version</b><small><a href="versions.html">what\'s the difference?</a></small></div><div class="dd-seg"><button type="button" data-set="version" data-val="new">new</button><button type="button" data-set="version" data-val="classic">classic</button><button type="button" data-set="version" data-val="beta">beta</button></div></div>' +
+                '<div class="dd-settings-row beta-only"><div><b>cursor</b><small>dot and ring, beta only</small></div><button type="button" class="dd-set-btn" data-set="cursor">on</button></div>' +
                 '<div class="dd-settings-row"><div><b>snow</b><small id="dd-set-snow-hint">light snow overlay</small></div><button type="button" class="dd-set-btn" data-set="snow">on</button></div>' +
                 '<div class="dd-settings-row"><div><b>accent</b><small>color highlight</small></div><button type="button" class="dd-set-btn" data-set="accent">gray</button></div>' +
                 '<div class="dd-settings-row"><div><b>text size</b><small>page zoom</small></div><button type="button" class="dd-set-btn" data-set="text">100%</button></div>' +
@@ -493,10 +519,11 @@
                 if (!btn) return;
                 const what = btn.dataset.set;
                 if (what === "version") {
-                    const v = btn.dataset.val === "classic" ? "classic" : "new";
-                    if (v === "new") store.del("dd-version"); else store.set("dd-version", "classic");
-                    window.ddApplyVersion();
-                    window.ddToast("version: " + v, v === "classic" ? "reverted to the classic oct 2026 look." : "switched to the updated site.", 2600);
+                    window.ddSetVersion(btn.dataset.val);
+                } else if (what === "cursor") {
+                    store.set("dd-cursor", store.get("dd-cursor") === "off" ? "on" : "off");
+                    if (window.ddBetaSync) window.ddBetaSync();
+                    window.ddSyncSettings();
                 } else if (what === "snow") {
                     if (window.ddSnowApi) window.ddSnowApi.setOn(!window.ddSnowApi.isOn());
                 } else if (what === "accent") {
@@ -517,6 +544,7 @@
                     const on = document.documentElement.classList.toggle("user-reduced-motion");
                     store.set("dd-reduce-motion", on ? "1" : "0");
                     if (window.ddSnowApi) window.ddSnowApi.sync();
+                    if (window.ddBetaSync) window.ddBetaSync();
                     window.ddSyncSettings();
                 } else if (what === "vis") {
                     if (window.ddPlayerApi && window.ddPlayerApi.cycleVisStyle) window.ddPlayerApi.cycleVisStyle();
@@ -553,8 +581,10 @@
         window.ddSyncSettings = () => {
             const classic = isClassic();
             panel.querySelectorAll('[data-set="version"]').forEach((b) => {
-                b.setAttribute("aria-pressed", String(b.dataset.val === (classic ? "classic" : "new")));
+                b.setAttribute("aria-pressed", String(b.dataset.val === getVersion()));
             });
+            const curBtn = panel.querySelector('[data-set="cursor"]');
+            if (curBtn) { const on = store.get("dd-cursor") !== "off"; curBtn.textContent = on ? "on" : "off"; curBtn.setAttribute("aria-pressed", String(on)); }
             const snowBtn = panel.querySelector('[data-set="snow"]');
             const snowHint = panel.querySelector("#dd-set-snow-hint");
             if (snowBtn) {
@@ -589,13 +619,13 @@
     }
 
     function resetAllSettings() {
-        ["dd-high-contrast", "dd-reduce-motion", "dd-music-volume", "dd-player-mini", "dd-music-loop", "dd-accent", "dd-text", "dd-version", "dd-snow", "dd-player-vis", "dd-eq-style"].forEach((k) => store.del(k));
+        ["dd-high-contrast", "dd-reduce-motion", "dd-music-volume", "dd-player-mini", "dd-music-loop", "dd-accent", "dd-text", "dd-version", "dd-cursor", "dd-snow", "dd-player-vis", "dd-eq-style"].forEach((k) => store.del(k));
         try { sessionStorage.removeItem("donidonka-music-v1"); } catch {}
         document.documentElement.classList.remove("high-contrast", "user-reduced-motion");
         const audio = document.getElementById("background-audio"), vol = document.getElementById("music-volume");
         if (audio) { audio.volume = 0.3; audio.muted = false; } if (vol) vol.value = "30";
         if (window.ddPlayerApi) {
-            window.ddPlayerApi.setMini(innerHeight < 520);
+            window.ddPlayerApi.applySize();
             window.ddPlayerApi.setLoop(true);
             window.ddPlayerApi.setStyle && window.ddPlayerApi.setStyle("bars");
         }
@@ -609,7 +639,7 @@
         if (!foot.querySelector(".footer-more")) {
             const nav = document.createElement("nav"); nav.className = "footer-links footer-more"; nav.setAttribute("aria-label", "more pages");
             const file = location.pathname.split("/").pop() || "index.html";
-            [["faq", "faq.html"], ["privacy", "privacy.html"], ["stack", "stack.html"], ["brand", "brand.html"], ["all pages", "map.html"], ["full ticket form", "ticket.html"], ["view source", "https://github.com/DoniDonka/officialwebsite/blob/main/" + file]].forEach(([t, h]) => {
+            [["faq", "faq.html"], ["privacy", "privacy.html"], ["stack", "stack.html"], ["brand", "brand.html"], ["versions", "versions.html"], ["music", "music.html"], ["code", "code.html"], ["tools", "tools.html"], ["snow game", "snow.html"], ["site check", "check.html"], ["all pages", "map.html"], ["full ticket form", "ticket.html"], ["view source", "https://github.com/DoniDonka/officialwebsite/blob/main/" + file]].forEach(([t, h]) => {
                 const a = document.createElement("a"); a.textContent = t; a.href = h; if (h.startsWith("http")) { a.target = "_blank"; a.rel = "noopener noreferrer"; } nav.appendChild(a); });
             foot.appendChild(nav);
         }
@@ -621,10 +651,9 @@
             box.appendChild(snowBtn);
 
             const verBtn = document.createElement("button"); verBtn.type = "button"; verBtn.className = "reset-settings"; verBtn.dataset.look = "version";
-            verBtn.textContent = "version: " + (isClassic() ? "classic" : "new");
+            verBtn.textContent = "version: " + getVersion();
             verBtn.addEventListener("click", () => {
-                if (isClassic()) store.del("dd-version"); else store.set("dd-version", "classic");
-                window.ddApplyVersion();
+                window.ddSetVersion(VERSIONS[(VERSIONS.indexOf(getVersion()) + 1) % VERSIONS.length]);
             });
             box.appendChild(verBtn);
 
@@ -659,19 +688,21 @@
     }
 
     function overhaulModal() {
-        const KEY = "dd-overhaul-seen", VERSION = "2026-12-v3";
+        const KEY = "dd-overhaul-seen", VERSION = OVERHAUL;
         if (store.get(KEY) === VERSION || isClassic() || document.querySelector(".dd-update-modal")) return;
+        window.ddUpdateNote = true;
         const dlg = document.createElement("dialog");
         dlg.className = "dd-update-modal";
         dlg.setAttribute("aria-labelledby", "dd-modal-title");
         dlg.innerHTML =
-            '<p class="dd-modal-kicker">site update · dec 2026</p>' +
-            '<h2 id="dd-modal-title">hey! big update just dropped.</h2>' +
-            '<p class="dd-modal-body">new home layout with a ZeroCoord v1.0 showcase &amp; apk download, live github activity, ctrl+k quick jump, hcaptcha verification on contact forms, snow toggle, fixed music visualizer, and a settings menu (press s) to switch back to the classic version anytime.</p>' +
-            '<div class="dd-modal-actions"><button type="button" class="primary-action" data-modal="updates">see what changed <span>→</span></button><button type="button" class="secondary-action" data-modal="close">got it</button></div>';
+            '<p class="dd-modal-kicker">site update · dec 30, 2026</p>' +
+            '<h2 id="dd-modal-title">hey, massive overhaul.</h2>' +
+            '<ul class="dd-modal-list"><li>there\'s a new ui beta you can switch on</li><li>text is bigger and the player stays out of the way</li><li>new pages: versions, music, code, tools, site check and a snow game</li><li>your settings are still how you left them</li></ul>' +
+            '<div class="dd-modal-actions"><button type="button" class="primary-action" data-modal="updates">see what changed <span>→</span></button><button type="button" class="secondary-action not-beta" data-modal="beta">try the beta</button><button type="button" class="secondary-action" data-modal="close">close</button></div>';
         document.body.appendChild(dlg);
         const closeIt = () => { store.set(KEY, VERSION); if (dlg.open) dlg.close(); };
         dlg.querySelector('[data-modal="close"]').addEventListener("click", closeIt);
+        dlg.querySelector('[data-modal="beta"]').addEventListener("click", () => { closeIt(); window.ddSetVersion("beta"); });
         dlg.querySelector('[data-modal="updates"]').addEventListener("click", () => { closeIt(); window.ddOpen("updates.html"); });
         dlg.addEventListener("cancel", () => { store.set(KEY, VERSION); });
         dlg.addEventListener("click", (e) => { if (e.target === dlg) closeIt(); });
@@ -679,7 +710,20 @@
             if (!isClassic() && store.get(KEY) !== VERSION && !dlg.open) {
                 try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); }
             }
-        }, 700);
+        }, 900);
+    }
+
+    // the last few entries from the updates page, so the home page can't fall behind it
+    async function latestUpdates() {
+        const box = document.getElementById("latest-list"); if (!box || box.dataset.fx) return; box.dataset.fx = "1";
+        try {
+            const r = await fetch("updates.html"); if (!r.ok) return;
+            const doc = new DOMParser().parseFromString(await r.text(), "text/html"), items = Array.from(doc.querySelectorAll(".update-item")).slice(0, 3);
+            if (!items.length || !box.isConnected) return;
+            box.textContent = "";
+            items.forEach((it) => { const a = document.createElement("a"), d = document.createElement("span"), t = document.createElement("strong"); a.className = "latest-row"; a.href = "updates.html";
+                d.textContent = it.querySelector(".update-date").textContent.toLowerCase(); t.textContent = it.querySelector("h2").textContent; a.append(d, t); box.appendChild(a); });
+        } catch {}
     }
     function faqInit() {
         const list = document.getElementById("faq-list"); if (!list || list.dataset.fx) return; list.dataset.fx = "1";
@@ -948,108 +992,6 @@
         };
     };
 
-    // Ctrl+K Quick Jump Navigator
-    function jumpInit() {
-        let dlg = document.getElementById("dd-jump-modal");
-        if (!dlg) {
-            dlg = document.createElement("dialog");
-            dlg.id = "dd-jump-modal";
-            dlg.className = "dd-jump-modal";
-            dlg.setAttribute("aria-label", "quick jump");
-            dlg.innerHTML =
-                '<div class="dd-jump-head"><input id="dd-jump-input" type="search" placeholder="jump to a page or action..." autocomplete="off" aria-label="search pages and actions"><span class="dd-jump-esc">esc</span></div>' +
-                '<ul class="dd-jump-list" id="dd-jump-list" role="listbox"></ul>';
-            document.body.appendChild(dlg);
-
-            const input = dlg.querySelector("#dd-jump-input");
-            const list = dlg.querySelector("#dd-jump-list");
-            let visibleItems = [], activeIdx = 0;
-
-            const buildItems = () => {
-                const items = [
-                    { group: "page", label: "home", sub: "index.html", run: () => window.ddGo("index.html") },
-                    { group: "page", label: "projects", sub: "all projects & filters", run: () => window.ddGo("projects.html") },
-                    { group: "page", label: "zerocoord", sub: "android app · v1.0 apk", run: () => window.ddGo("zerocoord.html") },
-                    { group: "page", label: "gallery", sub: "visuals & artwork", run: () => window.ddGo("gallery.html") },
-                    { group: "page", label: "updates", sub: "site changelog", run: () => window.ddGo("updates.html") },
-                    { group: "page", label: "about", sub: "background & stack", run: () => window.ddGo("about.html") },
-                    { group: "page", label: "links", sub: "github, youtube, roblox", run: () => window.ddGo("links.html") },
-                    { group: "page", label: "contact", sub: "send a support ticket", run: () => window.ddGo("contact.html") },
-                    { group: "page", label: "full ticket form", sub: "extended ticket form", run: () => window.ddGo("ticket.html") },
-                    { group: "page", label: "faq", sub: "common questions", run: () => window.ddGo("faq.html") },
-                    { group: "page", label: "stack", sub: "tools used across projects", run: () => window.ddGo("stack.html") },
-                    { group: "page", label: "brand", sub: "colors, fonts & assets", run: () => window.ddGo("brand.html") },
-                    { group: "page", label: "privacy", sub: "what's stored & sent", run: () => window.ddGo("privacy.html") },
-                    { group: "page", label: "shortcuts", sub: "keyboard shortcuts", run: () => window.ddGo("keys.html") }
-                ];
-                found().forEach((id) => {
-                    const s = SECRETS[id];
-                    if (s) items.push({ group: "hidden", label: s.name, sub: s.href, run: () => window.ddGo(s.href) });
-                });
-                items.push(
-                    { group: "action", label: "toggle snow", sub: "on / off", run: () => window.ddSnowApi && window.ddSnowApi.setOn(!window.ddSnowApi.isOn()) },
-                    { group: "action", label: "play / pause music", sub: "moog city", run: () => { const a = document.getElementById("background-audio"); if (a) a.paused ? a.play().catch(() => {}) : a.pause(); } },
-                    { group: "action", label: "toggle music visualizer", sub: "expand or hide vis strip", run: () => document.querySelector(".music-vis-toggle")?.click() },
-                    { group: "action", label: "switch classic / new version", sub: "toggle oct 2026 look", run: () => { if (isClassic()) store.del("dd-version"); else store.set("dd-version", "classic"); window.ddApplyVersion(); } },
-                    { group: "action", label: "cycle accent color", sub: "gray / purple / ice / green", run: () => { const cur = store.get("dd-accent") || ACCENTS[0]; const next = ACCENTS[(ACCENTS.indexOf(cur) + 1) % ACCENTS.length]; if (next === ACCENTS[0]) store.del("dd-accent"); else store.set("dd-accent", next); window.ddApplyLook(); } },
-                    { group: "action", label: "open settings", sub: "shortcut: s", run: () => document.getElementById("dd-settings-btn")?.click() }
-                );
-                return items;
-            };
-
-            const render = () => {
-                const q = input.value.trim().toLowerCase();
-                visibleItems = buildItems().filter((it) => !q || (it.label + " " + it.sub + " " + it.group).toLowerCase().includes(q));
-                activeIdx = Math.min(activeIdx, Math.max(0, visibleItems.length - 1));
-                list.textContent = "";
-                if (!visibleItems.length) {
-                    const empty = document.createElement("li"); empty.className = "dd-jump-empty"; empty.textContent = "nothing matched that.";
-                    list.appendChild(empty); return;
-                }
-                visibleItems.forEach((it, idx) => {
-                    const li = document.createElement("li");
-                    li.setAttribute("role", "option");
-                    li.setAttribute("aria-selected", String(idx === activeIdx));
-                    li.className = idx === activeIdx ? "is-active" : "";
-                    const tag = document.createElement("span"); tag.className = "dd-jump-tag"; tag.textContent = it.group;
-                    const title = document.createElement("strong"); title.textContent = it.label;
-                    const sub = document.createElement("small"); sub.textContent = it.sub;
-                    li.append(tag, title, sub);
-                    li.addEventListener("click", () => { dlg.close(); it.run(); });
-                    list.appendChild(li);
-                });
-            };
-
-            const openJump = () => {
-                if (isClassic()) return;
-                input.value = ""; activeIdx = 0; render();
-                if (!dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } }
-                input.focus();
-            };
-
-            input.addEventListener("input", () => { activeIdx = 0; render(); });
-            input.addEventListener("keydown", (e) => {
-                if (e.key === "ArrowDown") { e.preventDefault(); if (visibleItems.length) { activeIdx = (activeIdx + 1) % visibleItems.length; render(); } }
-                else if (e.key === "ArrowUp") { e.preventDefault(); if (visibleItems.length) { activeIdx = (activeIdx - 1 + visibleItems.length) % visibleItems.length; render(); } }
-                else if (e.key === "Enter" && visibleItems[activeIdx]) { e.preventDefault(); const fn = visibleItems[activeIdx].run; dlg.close(); fn(); }
-            });
-            dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-            document.addEventListener("keydown", (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !isClassic()) {
-                    e.preventDefault();
-                    if (dlg.open) dlg.close(); else openJump();
-                }
-            });
-            dlg._open = openJump;
-        }
-
-        const btn = document.getElementById("dd-jump-btn");
-        if (btn && !btn.dataset.fx) {
-            btn.dataset.fx = "1";
-            btn.addEventListener("click", () => dlg._open && dlg._open());
-        }
-    }
-
     // Live GitHub recent repositories on home page (15 min cache, clean fallback)
     async function githubLive() {
         const box = document.getElementById("gh-recent");
@@ -1093,6 +1035,6 @@
         } catch {}
     }
 
-    window.ddInitFx = () => { track(); stars(); snow(); player(); page(); footerExtras(); faqInit(); stackInit(); zerocoordInit(); galleryFilter(); githubLive(); jumpInit(); window.ddApplyLook(); window.ddApplyVersion(); settingsInit(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); homeStats(); revealPolish(); overhaulModal(); };
+    window.ddInitFx = () => { track(); stars(); snow(); player(); page(); footerExtras(); faqInit(); stackInit(); zerocoordInit(); galleryFilter(); githubLive(); latestUpdates(); window.ddApplyLook(); window.ddApplyVersion(); settingsInit(); secretPages(); projectsAndReset(); repoInfo(); shareButton(); anchorsAndPager(); homeStats(); revealPolish(); overhaulModal(); };
     window.ddReady(window.ddInitFx);
 })();
