@@ -169,7 +169,7 @@ window.ddInitMain = () => {
         const player = document.createElement("div");
         player.className = "music-player music-player-global";
         player.setAttribute("aria-label", "background music player");
-        player.innerHTML = '<audio id="background-audio" preload="metadata" autoplay loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio><button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button><div class="music-details"><p class="music-eyebrow">music</p><p class="music-title">moog city <span>· slowed + reverb</span></p><p class="music-status" id="music-status" aria-live="polite">tap play if your browser blocks autoplay</p><div class="music-timeline"><span class="music-time" id="music-current-time">0:00</span><input class="music-seek" id="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="seek through music"><span class="music-time" id="music-duration">0:00</span></div></div><label class="music-volume-control"><span class="visually-hidden">music volume</span><span class="volume-symbol" aria-hidden="true">volume</span><input id="music-volume" type="range" min="0" max="100" value="30" aria-label="music volume"></label>';
+        player.innerHTML = '<audio id="background-audio" preload="none" loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio><button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button><div class="music-details"><p class="music-eyebrow">music</p><p class="music-title">moog city <span>· slowed + reverb</span></p><p class="music-status" id="music-status" aria-live="polite">tap play if your browser blocks autoplay</p><div class="music-timeline"><span class="music-time" id="music-current-time">0:00</span><input class="music-seek" id="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="seek through music"><span class="music-time" id="music-duration">0:00</span></div></div><label class="music-volume-control"><span class="visually-hidden">music volume</span><span class="volume-symbol" aria-hidden="true">volume</span><input id="music-volume" type="range" min="0" max="100" value="30" aria-label="music volume"></label>';
         document.querySelector(".site-shell")?.appendChild(player);
         audio = document.getElementById("background-audio");
     }
@@ -211,7 +211,6 @@ window.ddInitMain = () => {
             if (Number.isFinite(savedMusic.time) && savedMusic.time > 0 && savedMusic.time < audio.duration) {
                 audio.currentTime = savedMusic.time;
             }
-            if (savedMusic.playing) audio.play().catch(() => { musicStatus.textContent = "tap play to continue"; });
         });
         audio.addEventListener("timeupdate", () => {
             currentTimeLabel.textContent = formatTime(audio.currentTime);
@@ -240,12 +239,21 @@ window.ddInitMain = () => {
             saveMusic(); updatePlaybackUI();
         });
         audio.muted = Boolean(savedMusic.muted);
-        if (savedMusic.playing) {
-            if (Number.isFinite(savedMusic.time) && savedMusic.time > 0) audio.addEventListener("loadedmetadata", () => { audio.currentTime = Math.min(savedMusic.time, audio.duration || savedMusic.time); }, {once:true});
-            audio.play().catch(() => { musicStatus.textContent = "tap play to continue"; });
-        } else {
-            audio.play().catch(() => { musicStatus.textContent = "tap play to start"; });
-        }
+        // asking the browser first if it would let the song start. just trying to play it downloads over a megabyte, even if the answer is no
+        const mayStart = () => new Promise((done) => {
+            if (audio.muted && savedMusic.playing) return done(true);
+            try {
+                if (navigator.getAutoplayPolicy) return done(navigator.getAutoplayPolicy("mediaelement") === "allowed");
+                const Sound = window.AudioContext || window.webkitAudioContext; if (!Sound) return done(false);
+                const test = new Sound(), end = (ok) => { clearTimeout(late); test.onstatechange = null; test.close().catch(() => {}); done(ok); }, late = setTimeout(() => end(test.state === "running"), 250);
+                if (test.state === "running") end(true); else test.onstatechange = () => { if (test.state === "running") end(true); };
+            } catch { done(false); }
+        });
+        const wait = () => { if (audio.paused) musicStatus.textContent = savedMusic.playing ? "tap play to continue" : "tap play to start"; };
+        mayStart().then((ok) => { if (ok && audio.paused) audio.play().catch(wait); else wait(); });
+        // touching the player is a good sign someone's about to use it, so that's when it gets the length and the saved spot
+        const ready = () => { if (audio.preload === "none" && audio.readyState === 0) audio.preload = "metadata"; };
+        const box = playButton.closest(".music-player"); if (box) ["pointerenter", "focusin", "touchstart"].forEach((n) => box.addEventListener(n, ready, { passive: true }));
         updatePlaybackUI();
     }
 

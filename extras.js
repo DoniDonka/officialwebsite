@@ -411,19 +411,19 @@
     function secretPages() {
         if (document.getElementById("lab-canvas")) {
             if (window.ddLabInit) window.ddLabInit();
-            else if (!document.querySelector("script[data-lab]")) { const s = document.createElement("script"); s.src = "lab.js?v=20261231d"; s.dataset.lab = "1"; s.onload = () => window.ddLabInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-lab]")) { const s = document.createElement("script"); s.src = "lab.js?v=20270101a"; s.dataset.lab = "1"; s.onload = () => window.ddLabInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("pad-canvas")) {
             if (window.ddPadInit) window.ddPadInit();
-            else if (!document.querySelector("script[data-pad]")) { const s = document.createElement("script"); s.src = "pad.js?v=20261231d"; s.dataset.pad = "1"; s.onload = () => window.ddPadInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-pad]")) { const s = document.createElement("script"); s.src = "pad.js?v=20270101a"; s.dataset.pad = "1"; s.onload = () => window.ddPadInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("ticket-form")) {
             if (window.ddTicketInit) window.ddTicketInit();
-            else if (!document.querySelector("script[data-ticket]")) { const s = document.createElement("script"); s.src = "ticket.js?v=20261231d"; s.dataset.ticket = "1"; s.onload = () => window.ddTicketInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-ticket]")) { const s = document.createElement("script"); s.src = "ticket.js?v=20270101a"; s.dataset.ticket = "1"; s.onload = () => window.ddTicketInit(); document.head.appendChild(s); }
         }
         if (document.getElementById("ddf-form")) {
             if (window.ddFullTicketInit) window.ddFullTicketInit();
-            else if (!document.querySelector("script[data-full-ticket]")) { const s = document.createElement("script"); s.src = "ticket-full.js?v=20261231d"; s.dataset.fullTicket = "1"; s.onload = () => window.ddFullTicketInit(); document.head.appendChild(s); }
+            else if (!document.querySelector("script[data-full-ticket]")) { const s = document.createElement("script"); s.src = "ticket-full.js?v=20270101a"; s.dataset.fullTicket = "1"; s.onload = () => window.ddFullTicketInit(); document.head.appendChild(s); }
         }
         const grid = document.querySelector(".stat-grid");
         if (grid && !grid.dataset.fx) {

@@ -18,14 +18,15 @@
     const WANDER = [[234, 82], [240, 44], [268, 26], [294, 46], [274, 70], [254, 96], [284, 112], [308, 88]];
     const DRAW = {
         // a distance sensor wired into a breadboard
-        sensor: () => { const out = [...sides([[96, 34], [384, 34], [384, 138], [96, 138]]), ring(166, 86, 39), ring(166, 86, 27), ring(314, 86, 39), ring(314, 86, 27), ...sides([[222, 46], [258, 46], [258, 61], [222, 61]]), ring(108, 46, 4), ring(372, 126, 4)];
+        sensor: () => { const out = [...sides([[96, 34], [384, 34], [384, 138], [96, 138]]), ring(166, 86, 39), ring(314, 86, 39), ...[166, 314].flatMap((x) => [ring(x, 86, 26), ring(x, 86, 8)]).map((d) => [d, "", "eyes"]), ...sides([[222, 46], [258, 46], [258, 61], [222, 61]]), ring(108, 46, 4), ring(372, 126, 4)];
             [213, 231, 249, 267].forEach((x) => out.push(line([x, 138], [x, 164]))); out.push(...sides([[40, 252], [440, 252], [440, 344], [40, 344]]), line([40, 298], [440, 298], 1));
             out.push(curve([213, 164], [211, 206], [150, 200], [108, 216], [100, 272]), curve([231, 164], [232, 214], [196, 218], [186, 238], [184, 284]), curve([249, 164], [250, 206], [292, 212], [306, 232], [308, 272]), curve([267, 164], [272, 194], [340, 196], [378, 214], [388, 316]));
             for (let r = 0; r < 4; r++) for (let k = 0; k < 14; k++) out.push(line([62 + k * 27.4, [268, 282, 314, 328][r]], [65 + k * 27.4, [268, 282, 314, 328][r]], .4)); return out; },
         // the bridge one
         bridge: () => { const top = [70, 138, 206, 274, 342, 410], low = [104, 172, 240, 308, 376], out = [line([8, 160], [472, 160]), line([8, 167], [70, 167]), line([410, 167], [472, 167]), line([70, 160], [66, 338]), line([410, 160], [414, 338]), line([70, 167], [410, 167])];
-            low.forEach((x, i) => { out.push(line([top[i], 167], [x, 228]), line([x, 228], [top[i + 1], 167])); if (i) out.push(line([low[i - 1], 228], [x, 228])); }); out.push(line([68, 262], [104, 228]), line([412, 262], [376, 228]));
-            out.push(...sides([[196, 146], [196, 126], [219, 124], [230, 106], [264, 106], [278, 125], [292, 128], [292, 146]], true), line([196, 146], [292, 146]), ring(217, 148, 11), ring(271, 148, 11), line([248, 107], [248, 125]), line([226, 125], [274, 125])); for (let i = 0; i < 6; i++) out.push(line([12 + i * 9, 196 + i * 21], [32 + i * 5, 182 + i * 21]), line([446 + i * 4, 200 + i * 20], [466, 186 + i * 20])); return out; },
+            const beam = (a, b) => out.push([line(a, b), "beam", "truss", (a[0] + b[0]) / 2]); low.forEach((x, i) => { beam([top[i], 167], [x, 228]); beam([x, 228], [top[i + 1], 167]); if (i) beam([low[i - 1], 228], [x, 228]); }); beam([68, 262], [104, 228]); beam([412, 262], [376, 228]);
+            const car = [...sides([[196, 146], [196, 126], [219, 124], [230, 106], [264, 106], [278, 125], [292, 128], [292, 146]], true), line([196, 146], [292, 146]), line([248, 107], [248, 125]), line([226, 125], [274, 125])], wheel = (x) => [ring(x, 148, 11), line([x - 6, 148], [x + 6, 148], .3), line([x, 142], [x, 154], .3)];
+            out.push(...car.map((d) => [d, "", "car"]), ...[217, 271].flatMap((x) => wheel(x).map((d) => [d, "", "car", "wheel" + x]))); for (let i = 0; i < 6; i++) out.push(line([12 + i * 9, 196 + i * 21], [32 + i * 5, 182 + i * 21]), line([446 + i * 4, 200 + i * 20], [466, 186 + i * 20])); return out; },
         // going down
         mine: () => { const out = [curve([4, 214], [20, 176], [44, 150], [52, 112], [84, 88], [98, 56], [140, 42], [176, 24], [232, 26], [274, 15], [322, 28], [366, 36], [392, 66], [424, 88], [434, 126], [458, 152], [466, 190], [477, 212])];
             [[150, 356, 78, 258, 11], [196, 306, 113, 206, 7], [223, 279, 137, 178, 4]].forEach(([l, r, t, b, w]) => out.push(line([l, b], [l + w * .8, t]), line([l + w, b], [l + w * 1.7, t]), line([r, b], [r - w * .8, t]), line([r - w, b], [r - w * 1.7, t]), ...sides([[l - w * .4, t - w], [r + w * .4, t - w], [r + w * .4, t], [l - w * .4, t]])));
@@ -63,13 +64,18 @@
         "m-route": () => [line([16, 104], [40, 44]), line([40, 44], [72, 86]), line([72, 86], [98, 30]), ring(16, 104, 5), ring(40, 44, 5), ring(72, 86, 5), ring(98, 30, 5), ring(166, 66, 36), line([161, 66], [171, 66], .3), line([166, 61], [166, 71], .3), curve(...WANDER)],
         "m-drift": () => { const out = [ring(92, 66, 46), line([84, 66], [100, 66], .4), line([92, 58], [92, 74], .4)]; [16, 32, 50, 70, 92].forEach((h, k) => { const x = 186 + k * 25; out.push(...sides([[x, 112], [x, 112 - h], [x + 14, 112 - h], [x + 14, 112]], true)); }); out.push(line([178, 112], [312, 112])); return out; },
         // climbing out
-        plane: () => [curve([62, 214], [96, 199], [180, 190], [300, 180], [372, 176], [412, 183], [436, 199], [418, 214], [366, 224], [250, 232], [130, 234], [84, 226], [60, 214]), ...sides([[84, 203], [52, 134], [82, 131], [136, 194]], true), ...sides([[86, 214], [34, 238], [54, 241], [118, 222]], true), ...sides([[212, 215], [132, 312], [166, 312], [292, 211]], true), line([212, 215], [292, 211]),
-            ...sides([[196, 256], [234, 252], [239, 268], [200, 273], [196, 256]], true), curve([392, 180], [398, 190], [420, 192]), line([402, 180], [404, 191]), ...Array.from({ length: 13 }, (_, i) => line([150 + i * 17, 203 - i * 1.1], [150.6 + i * 17, 209 - i * 1.1], .5)), line([14, 254], [30, 251]), line([2, 272], [58, 264]), line([22, 288], [92, 279]), curve([300, 90], [318, 76], [340, 80], [350, 70], [374, 72], [384, 86], [404, 88]), line([296, 91], [408, 89])]
+        plane: () => { const on = (layer, ...d) => d.map((x) => [x, "", layer]);
+            return [line([-20, 262], [500, 253]), line([-20, 346], [500, 341]), ...Array.from({ length: 8 }, (_, i) => line([4 + i * 62, 303 - i * .7], [34 + i * 62, 302.6 - i * .7], .6)),
+                ...on("shade", ...Array.from({ length: 11 }, (_, i) => line([112 + i * 21, 301], [126 + i * 21, 289], .8))), ...on("cloud", curve([300, 90], [318, 76], [340, 80], [350, 70], [374, 72], [384, 86], [404, 88]), line([296, 91], [408, 89])),
+                ...on("plane", curve([62, 214], [96, 199], [180, 190], [300, 180], [372, 176], [412, 183], [436, 199], [418, 214], [366, 224], [250, 232], [130, 234], [84, 226], [60, 214]), ...sides([[84, 203], [52, 134], [82, 131], [136, 194]], true), ...sides([[86, 214], [34, 238], [54, 241], [118, 222]], true), ...sides([[212, 215], [132, 312], [166, 312], [292, 211]], true), line([212, 215], [292, 211]),
+                    ...sides([[196, 256], [234, 252], [239, 268], [200, 273], [196, 256]], true), curve([392, 180], [398, 190], [420, 192]), line([402, 180], [404, 191]), ...Array.from({ length: 13 }, (_, i) => line([150 + i * 17, 203 - i * 1.1], [150.6 + i * 17, 209 - i * 1.1], .5))),
+                ...[line([-34, 232], [14, 227]), line([-46, 250], [22, 242]), line([-20, 268], [40, 260])].map((d) => [d, "", "plane", "wind"])]; }
     };
     const SHEET = { mine: "0 0 480 280", gap: "0 0 480 270", letter: "0 44 416 246", phone: "146 4 188 356", lock: "24 28 316 260", signs: "98 2 296 352", "m-lock": "0 0 320 130", "m-stick": "0 0 320 130", "m-route": "0 0 320 130", "m-drift": "0 0 320 130" };   // the part of the paper that's used
     // the solid parts, so the rifle and the stars don't show through things that are in front of them
     const SOLID = {
-        sensor: ["M96 34H384V138H96Z", "M40 252H440V344H40Z"], phone: ["M176 14H306Q326 16 326 34V334Q326 352 306 352H174Q154 350 154 334V34Q154 16 176 14Z"], letter: ["M404 56L92 132L202 186L216 270L252 210L332 250Z"],
+        sensor: ["M96 34H384V138H96Z", "M40 252H440V344H40Z"],
+        plane: ["M62 214Q96 199 180 190L300 180Q372 175 412 183Q434 190 436 199Q430 210 418 214L366 224L250 232L130 234L84 226Z", "M84 203L52 134L82 131L136 194Z", "M86 214L34 238L54 241L118 222Z", "M212 215L132 312H166L292 211Z", "M196 256L234 252L239 268L200 273Z"].map((d) => [d, "", "plane"]), phone: ["M176 14H306Q326 16 326 34V334Q326 352 306 352H174Q154 350 154 334V34Q154 16 176 14Z"], letter: ["M404 56L92 132L202 186L216 270L252 210L332 250Z"],
         lock: ["M150 128H330L334 278H146Z", ["M184 128L182 84Q190 38 240 38Q292 40 298 84L296 128H276L277 90Q270 60 240 60Q206 62 203 90L204 128Z", "shackle"], "M56 190A24 24 0 1 1 55.9 190ZM78 206L128 188L130 196L81 214Z"],
         signs: ["M231 14H251V346H231Z", "M104 42L340 39L366 64L340 90L104 89Z", "M388 118L142 115L116 140L142 166L388 165Z", "M128 194L324 191L350 216L324 242L128 241Z"], "m-lock": ["M193 61L208 92L223 61A17 17 0 1 0 193 61Z"], gap: ["M84 110V90L107 88L118 70H150L163 89L177 92V110Z", "M4 118H184V126H4Z", "M300 117H476V126H306Z"]
     };
@@ -96,17 +102,62 @@
         const rest = calm() || root.classList.contains("dd-lite"); if (rest) { all.forEach((s) => { s.setCurrentTime(3); s.pauseAnimations(); }); return; }
         stage = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) e.target.unpauseAnimations(); else e.target.pauseAnimations(); })); all.forEach((s) => stage.observe(s));
     };
-    window.ddLively = lively;
+    window.ddLively = () => { lively(); reacting(); };
+
+    // ---- drawings that react ---- the sensor measures how far away your mouse is. scrolling drives the car over the bridge and gets the plane off the runway
+    const clamp = (n) => Math.max(0, Math.min(1, n)), ease = (n) => n * n * (3 - 2 * n), layer = (box, name) => box.querySelector(".on-" + name);
+    const passed = (r, from, to) => clamp((from - (r.top + r.height / 2) / innerHeight) / (from - to));   // 0 when it comes in at the bottom, 1 when it's almost gone at the top
+    const near = new Set(), held = new WeakMap(); let hand = null, turn = 0, then = 0, spotter = null, rest = 0;
+    const REACT = {
+        sensor: (box, r, k) => {
+            const s = held.get(box), scale = r.width / 480, dx = hand ? hand.x - r.left - 240 * scale : 0, dy = hand ? hand.y - r.top - 86 * scale : 0, far = Math.hypot(dx, dy) || 1, look = Math.min(1, far / 150) * 9 * scale, wx = dx / far * look, wy = dy / far * look;
+            s.x += (wx - s.x) * k; s.y += (wy - s.y) * k; layer(box, "eyes").style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0)`;
+            if (!s.sonar) { s.text = el("text", { x: 92, y: 168 }, " "); s.waves = el("g", {}, ...[0, 1, 2].map((n) => el("path", { class: "wave", d: smooth([[-9 - n * 5, -n * 15], [0, -7 - n * 17.5], [9 + n * 5, -n * 15]]) }))); s.sonar = el("svg", { viewBox: "0 0 480 360", class: "layer sonar", "aria-hidden": "true" }, s.text, s.waves); box.append(s.sonar); }
+            const fresh = Boolean(hand) && performance.now() - hand.t < 1500; s.sonar.classList.toggle("is-on", Boolean(hand)); s.sonar.classList.toggle("is-measuring", fresh);
+            if (hand) {   // how big things really are on a screen: 96 px is an inch
+                const cm = Math.round(far * 2.54 / 96) + " cm", ux = dx / far, uy = dy / far, edge = Math.min(144 / (Math.abs(ux) || .001), 52 / (Math.abs(uy) || .001)) + 14, size = Math.max(16, 15 / scale).toFixed(1) + "px"; if (s.cm !== cm) s.text.firstChild.data = s.cm = cm; if (s.size !== size) s.text.style.fontSize = s.size = size;
+                s.waves.setAttribute("transform", `translate(${(240 + ux * edge).toFixed(1)} ${(86 + uy * edge).toFixed(1)}) rotate(${(Math.atan2(uy, ux) * 57.3 + 90).toFixed(1)})`);
+            }
+            return Math.abs(wx - s.x) + Math.abs(wy - s.y) > .05;
+        },
+        bridge: (box, r, k) => {
+            const s = held.get(box), want = passed(r, .84, .2); s.p += (want - s.p) * k; const x = -184 + 360 * ease(s.p), turned = (x * 5.2).toFixed(0);
+            s.car = s.car || layer(box, "car"); s.beams = s.beams || Array.from(box.querySelectorAll(".beam"), (b) => ({ b, x: +b.dataset.x, load: 0 })); s.car.style.transform = `translate3d(${(x / 4.8).toFixed(2)}%, 0, 0)`; [217, 271].forEach((w) => s.car.querySelector(".wheel" + w).setAttribute("transform", `rotate(${turned} ${w} 148)`));
+            // the beams under the car get heavier, like stress vision in the game
+            s.beams.forEach((it) => { const load = Math.round(clamp(1 - Math.abs(it.x - 244 - x) / 88) * 12) / 12; if (it.load === load) return; it.load = load; const v = Math.round(212 + 43 * load); it.b.style.stroke = load ? `rgb(${v},${v},${v})` : ""; it.b.style.strokeWidth = load ? (1.7 + 1.9 * load).toFixed(2) : ""; });
+            return Math.abs(want - s.p) > .0006;
+        },
+        plane: (box, r, k) => {
+            const s = held.get(box), want = passed(r, .86, .22); s.p += (want - s.p) * k; const roll = clamp(s.p / .42), up = ease(clamp((s.p - .3) / .7)), x = -12 + 11 * roll + 12 * up;
+            layer(box, "plane").style.transform = `translate3d(${x.toFixed(2)}%, ${(6 - 29 * up).toFixed(2)}%, 0) rotate(${(2.4 - 11 * up).toFixed(2)}deg)`; layer(box, "plane").querySelector(".wind").style.opacity = clamp(roll * .5 + up).toFixed(2); layer(box, "shade").style.transform = `translate3d(${x.toFixed(2)}%, 0, 0) scale(${(1 - .4 * up).toFixed(3)}, 1)`; layer(box, "shade").style.opacity = (1 - up).toFixed(2); layer(box, "cloud").style.transform = `translate3d(${(12 - 34 * s.p).toFixed(2)}%, ${(5 * up).toFixed(2)}%, 0)`;
+            return Math.abs(want - s.p) > .0006;
+        }
+    };
+    const tick = (now) => { const k = 1 - Math.pow(.002, Math.min(.05, Math.max(0, now - then) / 1000)); then = now; let more = false; near.forEach((b) => { if (REACT[b.dataset.draw](b, b.getBoundingClientRect(), k)) more = true; }); turn = more ? requestAnimationFrame(tick) : 0; };
+    const wake = () => { if (!turn && near.size) { then = performance.now(); turn = requestAnimationFrame(tick); } };
+    const spot = (x, y) => { hand = { x, y, t: performance.now() }; clearTimeout(rest); rest = setTimeout(wake, 1600); wake(); }, gone = () => { hand = null; wake(); };
+    window.addEventListener("scroll", wake, { passive: true }); window.addEventListener("resize", wake, { passive: true });
+    window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") spot(e.clientX, e.clientY); }, { passive: true }); root.addEventListener("mouseleave", gone);
+    ["touchstart", "touchmove"].forEach((n) => window.addEventListener(n, (e) => spot(e.touches[0].clientX, e.touches[0].clientY), { passive: true })); ["touchend", "touchcancel"].forEach((n) => window.addEventListener(n, () => { clearTimeout(rest); rest = setTimeout(gone, 1400); }, { passive: true }));
+    function reacting() {
+        if (spotter) spotter.disconnect(); cancelAnimationFrame(turn); turn = 0; near.clear(); const all = Array.from(document.querySelectorAll("[data-draw]")).filter((b) => REACT[b.dataset.draw] && b.querySelector(".layer ~ .layer")); if (!all.length) return;
+        if (calm() || root.classList.contains("dd-lite") || !("IntersectionObserver" in window)) { all.forEach((b) => { b.classList.remove("is-near"); b.querySelectorAll(".sonar").forEach((n) => n.remove()); held.delete(b); b.querySelectorAll(".wheel217, .wheel271").forEach((n) => n.removeAttribute("transform")); b.querySelectorAll(".layer, .beam, .wind").forEach((n) => { ["transform", "opacity", "stroke", "stroke-width"].forEach((p) => n.style.removeProperty(p)); }); }); return; }   // back to how they're drawn
+        all.forEach((b) => { if (!held.has(b)) held.set(b, { x: 0, y: 0, p: 0 }); REACT[b.dataset.draw](b, b.getBoundingClientRect(), 1); });
+        spotter = new IntersectionObserver((seen) => { seen.forEach((e) => { near[e.isIntersecting ? "add" : "delete"](e.target); e.target.classList.toggle("is-near", e.isIntersecting); }); wake(); }, { rootMargin: "8% 0px" }); all.forEach((b) => spotter.observe(b));
+    }
 
     function drawings() {
         document.querySelectorAll("[data-draw]").forEach((box, n) => {
-            const kind = box.dataset.draw; if (box.firstChild || !DRAW[kind]) return; seed = 7 + n * 31; const svg = el("svg", { viewBox: SHEET[kind] || "0 0 480 360", "aria-hidden": "true" }), paths = [];
-            const add = (entry, cls) => { const [d, more] = Array.isArray(entry) ? entry : [entry], p = el("path", { d }), c = [cls, more].filter(Boolean).join(" "); if (c) p.setAttribute("class", c); return p; };
+            const kind = box.dataset.draw; if (box.firstChild || !DRAW[kind]) return; seed = 7 + n * 31; const view = SHEET[kind] || "0 0 480 360", layers = new Map(), paths = [];
+            const on = (name) => { if (!layers.has(name)) layers.set(name, el("svg", { viewBox: view, "aria-hidden": "true", class: "layer" + (name ? " on-" + name : "") })); return layers.get(name); }, base = on("");
+            const add = (entry, cls) => { const [d, more, layer = "", x] = Array.isArray(entry) ? entry : [entry], p = el("path", { d }), c = [cls, more].filter(Boolean).join(" "); if (c) p.setAttribute("class", c); let home = on(layer);
+                if (typeof x === "number") p.dataset.x = x; else if (x) { let g = home.querySelector("." + x); if (!g) { g = el("g", { class: x }); home.append(g); } home = g; } home.append(p); return p; };
             const passes = LIVE[kind] ? 1 : 2;   // the small ones look the same without the second line
+            (SOLID[kind] || []).forEach((d) => add(d, "paper"));
             for (let pass = 0; pass < passes; pass++) DRAW[kind]().forEach((d, i) => { const p = add(d, pass ? "again" : ""); p.setAttribute("pathLength", "1"); p.style.setProperty("--i", i); paths.push(p); });
-            svg.style.setProperty("--step", Math.min(70, 1500 / (paths.length / passes)) + "ms"); svg.append(...(SOLID[kind] || []).map((d) => add(d, "paper")), ...paths);
-            (WORDS[kind] || []).forEach(([word, x, y, turn, href]) => { const t = el("text", { x, y, transform: `rotate(${turn} ${x} ${y})`, "dominant-baseline": "central" }); t.textContent = word; svg.append(el("a", { href, target: "_blank", rel: "noopener noreferrer", tabindex: "-1" }, t)); });
-            box.append(svg);
+            layers.forEach((s) => s.style.setProperty("--step", Math.min(70, 1500 / (paths.length / passes)) + "ms"));
+            (WORDS[kind] || []).forEach(([word, x, y, turn, href]) => { const t = el("text", { x, y, transform: `rotate(${turn} ${x} ${y})`, "dominant-baseline": "central" }); t.textContent = word; base.append(el("a", { href, target: "_blank", rel: "noopener noreferrer", tabindex: "-1" }, t)); });
+            box.append(...layers.values());
             // the moving parts sit in their own picture on top. that way a moving dot never makes the lines under it get painted again
             if (LIVE[kind]) box.append(el("svg", { viewBox: SHEET[kind], class: "is-alive", "aria-hidden": "true" }, el("g", { class: "live" }, ...LIVE[kind]())));
         });
@@ -202,6 +253,6 @@
         try { const d = await (await fetch("now.json", { cache: "no-cache" })).json(); if (!Array.isArray(d.items) || !d.items.length || !list.isConnected) return; list.textContent = "";
             d.items.forEach((it, i) => { const li = document.createElement("li"), b = document.createElement("strong"), s = document.createElement("span"); li.style.setProperty("--i", i); b.textContent = it.what || ""; s.textContent = it.note || ""; li.append(b, s); list.append(li); }); if (when && d.updated) when.textContent = "last changed " + d.updated; } catch {}
     }
-    window.ddMotionInit = () => { drawings(); marks(); words(); menuLine(); now(); hello(); watch(); };
+    window.ddMotionInit = () => { drawings(); marks(); words(); menuLine(); now(); hello(); watch(); reacting(); };
     let looked = false; window.ddFirstLook = () => { if (looked) return; looked = true; name(); sketchRifle(); };
 })();
