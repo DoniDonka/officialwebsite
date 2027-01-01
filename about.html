@@ -2,38 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://api.github.com https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com; frame-src https://hcaptcha.com https://*.hcaptcha.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>about — donidonka</title>
-<meta name="description" content="a little about this website and what DoniDonka builds.">
+<meta name="description" content="i'm doni. i like engineering, technology and making things work. here's how i got into it, and everything i've made so far.">
 <meta name="theme-color" content="#030405">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261230">
-<link rel="stylesheet" href="extras.css?v=20261230">
-<link rel="stylesheet" href="beta.css?v=20261230">
-<script src="script.js?v=20261230" defer></script>
-<script src="config.js?v=20261230" defer></script>
-<script src="beta.js?v=20261230" defer></script>
-<script src="extras.js?v=20261230" defer></script>
-<script src="nav.js?v=20261230" defer></script>
+<script src="early.js?v=20261231d"></script>
+<link rel="preload" href="assets/plex-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/plex-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261231d">
+<link rel="stylesheet" href="extras.css?v=20261231d">
+<link rel="stylesheet" href="beta.css?v=20261231d">
+<script src="script.js?v=20261231d" defer></script>
+<script src="config.js?v=20261231d" defer></script>
+<script src="cursor.js?v=20261231d" defer></script>
+<script src="beta.js?v=20261231d" defer></script>
+<script src="motion.js?v=20261231d" defer></script>
+<script src="work.js?v=20261231d" defer></script>
+<script src="extras.js?v=20261231d" defer></script>
+<script src="nav.js?v=20261231d" defer></script>
 <link rel="icon" type="image/png" href="assets/profile-rifle.png">
 <meta property="og:title" content="about — donidonka">
-<meta property="og:description" content="what donidonka likes building: web dev, python, automation and other projects.">
+<meta property="og:description" content="i'm doni. i like engineering, technology and making things work. here's how i got into it, and everything i've made so far.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://donidonka.info/about.html">
-<meta property="og:image" content="https://donidonka.info/assets/og-image.png">
+<meta property="og:image" content="https://donidonka.info/assets/share-about.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="hey, i'm doni. next to a pencil drawing of a sensor and a board">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://donidonka.info/about.html">
-<script>try{if(!sessionStorage.getItem('dd-intro')){document.documentElement.classList.add('dd-intro');sessionStorage.setItem('dd-intro','1');setTimeout(function(){document.documentElement.classList.remove('dd-intro')},2400)}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
-<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z);var v=localStorage.getItem('dd-version');if(v==='classic'||v==='beta')document.documentElement.dataset.version=v}catch(e){}</script>
 </head>
 <body><div class="site-shell">
 <header class="site-header">
@@ -42,28 +45,44 @@
 <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
 <a class="nav-link" href="index.html">home</a><a class="nav-link" href="projects.html">projects</a><a class="nav-link" href="links.html">links</a><a class="nav-link" href="about.html">about</a><a class="nav-link" href="gallery.html">gallery</a><a class="nav-link" href="updates.html">updates</a><a class="nav-link" href="contact.html">contact</a>
 </nav></header><main>
-<section class="page-hero"><div class="page-label">about</div><h1>hey, i'm donidonka.</h1><p>i grew up in uzbekistan and moved to the us, and i've been building things ever since. most of it is web dev, python, android apps, and projects that end up taking way longer than i planned.</p></section>
-<section class="page-content"><div class="about-panel"><p class="section-kicker">languages</p>
-<div class="lang-grid">
-  <div><strong>English</strong><span>fluent</span></div>
-  <div><strong>Русский</strong><span>russian</span></div>
-  <div><strong>O‘zbekcha</strong><span>uzbek</span></div>
-  <div><strong>Тоҷикӣ</strong><span>tajik</span></div>
-  <div><strong>Deutsch</strong><span>german</span></div>
+<section class="page-hero about-hero"><h1>hey, i'm doni.</h1><p>i like engineering, technology, and making things work. i'm uzbek, i'm fluent in english, and a lot of my time goes into coding.</p></section>
+<div class="page-content stories">
+<section class="story"><div class="story-text"><h2>it started with sensors.</h2><p>in 2018 i wanted to make my own electronics, with sensors and all that. that's how i got into coding. i grew up in uzbekistan and moved to the us, and i've been building things ever since.</p></div><div class="story-draw pencil" data-draw="sensor"></div></section>
+<section class="story"><div class="story-text"><h2>then games.</h2><p>roblox is where a lot of my time goes, and my games are what i'm proudest of. in stress your bridge you build a bridge, send a road train over it, and find out if it holds. cavernastra depths is about digging as deep as you can.</p></div><div class="story-draw pencil" data-draw="bridge"></div></section>
+<section class="story"><div class="story-text"><h2>and planes.</h2><p>i fly in flight sims, and i just love planes in general. i want to work in aviation one day.</p></div><div class="story-draw pencil" data-draw="plane"></div></section>
 </div>
-<p class="section-kicker" style="margin-top:26px">what i build with</p>
+<section class="page-content"><h2 class="gallery-heading">so far</h2>
+<ol class="so-far">
+<li><time datetime="2018">2018</time><i class="so-far-mark" aria-hidden="true"></i><div><strong>sensors and boards</strong><span>i wanted to make my own electronics, and that's how i got into coding</span></div></li>
+<li><time datetime="2023-05">may 2023</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="cavernastra-depths" href="projects.html#cavernastra-depths"><strong>cavernastra depths</strong><span>a mining game with no bottom</span></a></li>
+<li><time datetime="2025-08">august 2025</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="ckrp-tools" href="projects.html#ckrp-tools"><strong>ck:rp tools</strong><span>a blacklist with its own api</span></a></li>
+<li><time datetime="2026-02">february 2026</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="securetext" href="projects.html#securetext"><strong>securetext</strong><span>a chat site where someone has to let you in</span></a></li>
+<li><time datetime="2026-03">march 2026</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="labsheet" href="projects.html#labsheet"><strong>labsheet</strong><span>keeps track of a room full of computers</span></a></li>
+<li><time datetime="2026-04">april 2026</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="soundboard" href="projects.html#soundboard"><strong>soundboard</strong><span>one person plays it, everyone hears it</span></a></li>
+<li><time datetime="2026-10">october 2026</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="this-site" href="projects.html#this-site"><strong>this site</strong><span>plain html, css and javascript</span></a></li>
+<li><time datetime="2026-11">november 2026</time><i class="so-far-mark" aria-hidden="true"></i><a data-work="stress-your-bridge" href="projects.html#stress-your-bridge"><strong>stress your bridge</strong><span>build a bridge, then try to break it</span></a></li>
+<li><time datetime="2026-12">december 2026</time><i class="so-far-mark" aria-hidden="true"></i><a href="zerocoord.html"><strong>zerocoord</strong><span>my android app, version 1.0</span></a></li>
+</ol></section>
+<section class="page-content"><h2 class="gallery-heading">languages</h2>
+<p class="hello v2-only" id="hello" aria-live="polite"><span lang="en">hey, i'm doni.</span></p>
+<div class="lang-grid" id="langs">
+  <button type="button" data-say="hey, i'm doni." lang="en" aria-pressed="true"><strong>English</strong><span lang="en">fluent</span></button>
+  <button type="button" data-say="salom, men doniman." lang="uz" aria-pressed="false"><strong>O‘zbekcha</strong><span lang="en">uzbek</span></button>
+  <button type="button" data-say="привет, я дони." lang="ru" aria-pressed="false"><strong>Русский</strong><span lang="en">russian</span></button>
+  <button type="button" data-say="салом, ман дони ҳастам." lang="tg" aria-pressed="false"><strong>Тоҷикӣ</strong><span lang="en">tajik</span></button>
+  <button type="button" data-say="hey, ich bin doni." lang="de" aria-pressed="false"><strong>Deutsch</strong><span lang="en">german</span></button>
+</div></section>
+<section class="page-content"><h2 class="gallery-heading">what i build with</h2>
 <div class="stack-cards">
-  <div><h3>web</h3><p>html, css, javascript, firebase</p></div>
-  <div><h3>python &amp; backend</h3><p>python, fastapi, automation, discord bots</p></div>
-  <div><h3>apps &amp; games</h3><p>kotlin, android, pyqt6, roblox / luau</p></div>
+  <div><h3>web</h3><p>html, css, javascript, firebase</p><p class="made-with"><a data-work="securetext" href="projects.html#securetext">securetext</a><a data-work="soundboard" href="projects.html#soundboard">soundboard</a><a data-work="labsheet" href="projects.html#labsheet">labsheet</a><a data-work="this-site" href="projects.html#this-site">this site</a></p></div>
+  <div><h3>python &amp; backend</h3><p>python, fastapi, automation, discord bots</p><p class="made-with"><a data-work="neurux" href="projects.html#neurux">neurux</a><a data-work="ckrp-tools" href="projects.html#ckrp-tools">ck:rp tools</a></p></div>
+  <div><h3>apps &amp; games</h3><p>kotlin, android, pyqt6, roblox / luau</p><p class="made-with"><a data-work="stress-your-bridge" href="projects.html#stress-your-bridge">stress your bridge</a><a data-work="cavernastra-depths" href="projects.html#cavernastra-depths">cavernastra depths</a><a href="zerocoord.html">zerocoord</a></p></div>
 </div>
-<p class="section-kicker" style="margin-top:26px">interests</p>
-<div class="tag-list"><span class="tag">web development</span><span class="tag">python</span><span class="tag">android</span><span class="tag">automation</span><span class="tag">roblox</span><span class="tag">aviation</span><span class="tag">video edits</span></div>
 <div class="about-actions">
-  <a class="primary-action" href="projects.html">projects <span>→</span></a>
-  <a class="secondary-action" href="zerocoord.html">zerocoord <span>→</span></a>
-  <a class="secondary-action" href="contact.html">contact <span>→</span></a>
-</div></div></section></main>
+  <a class="primary-action" href="projects.html">see what i've made</a>
+  <a class="secondary-action" href="contact.html">talk to me</a>
+</div></section>
+</main>
 <div class="music-player music-player-global" aria-label="background music player">
 <audio id="background-audio" preload="metadata" autoplay loop><source src="assets/moog-city-light.mp3" type="audio/mpeg"></audio>
 <button class="music-play-button" id="music-play-button" type="button" aria-label="play background music" aria-pressed="false"><span class="music-play-symbol" aria-hidden="true">▶</span></button>

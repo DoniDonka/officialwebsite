@@ -1,0 +1,6 @@
+# found something on donidonka.info that isn't safe? please tell me here first.
+Contact: https://donidonka.info/contact.html?topic=bug
+Expires: 2027-12-30T00:00:00.000Z
+Preferred-Languages: en, uz, ru, tg, de
+Canonical: https://donidonka.info/security.txt
+Policy: https://donidonka.info/privacy.html

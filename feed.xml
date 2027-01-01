@@ -4,8 +4,22 @@
   <link href="https://donidonka.info/feed.xml" rel="self"/>
   <link href="https://donidonka.info/updates.html"/>
   <id>https://donidonka.info/</id>
-  <updated>2026-12-30T18:00:00Z</updated>
+  <updated>2026-12-31T13:00:00Z</updated>
   <author><name>DoniDonka</name></author>
+  <entry>
+    <title>you can open the projects now, and the site is safer</title>
+    <link href="https://donidonka.info/updates.html#you-can-open-the-projects-now-and-the-site-is-safer"/>
+    <id>https://donidonka.info/updates.html#you-can-open-the-projects-now-and-the-site-is-safer</id>
+    <updated>2026-12-31T13:00:00Z</updated>
+    <summary>press a project and it opens up, with what's in it, what it's made with, and real screenshots of securetext and the soundboard. there's an ask me about it button on each one. the about page has everything i've made so far in order, and it says hi in five languages. zerocoord's page says what the app asks for and why, and it can check that the file you downloaded is the real one. i locked the site down too: pages only run code that comes from here, it won't open inside someone else's page, the font doesn't come from google anymore, and ticket drafts get deleted after a week. the forms warn you if you're about to send a password. there are new pencil drawings on a few pages, and the ones on the zerocoord page show how each mode moves. filters and pictures slide into place, and the 404 page guesses what you meant. also fixed: links to one update didn't always go to it, and clicking twice while a page was loading ignored the second click.</summary>
+  </entry>
+  <entry>
+    <title>less lag, better cursor, fewer pages</title>
+    <link href="https://donidonka.info/updates.html#less-lag-better-cursor-fewer-pages"/>
+    <id>https://donidonka.info/updates.html#less-lag-better-cursor-fewer-pages</id>
+    <updated>2026-12-31T05:00:00Z</updated>
+    <summary>the site was laggy, so i rebuilt the background. it runs a lot smoother now, and there's an effects setting that turns itself down on slow computers. the cursor got redone, and you can pick one in settings: ring, pencil, crosshair, dot, or your normal one. bigger text, everything lines up, and the snow falls behind the words. things move better too: the rifle sketches itself in, pages glide into each other, and the pencil line in the menu follows you. there's a new about page with how i got into this, and a right now section on the home page. both of my roblox games have links now, stress your bridge and cavernastra depths. the status box and the fake terminal text on the home page are gone. i also took out the extra pages from yesterday (music, tools, code, snow game, versions, site check). this site is about my stuff, not that.</summary>
+  </entry>
   <entry>
     <title>new ui beta &amp; a big cleanup</title>
     <link href="https://donidonka.info/updates.html#new-ui-beta-a-big-cleanup"/>

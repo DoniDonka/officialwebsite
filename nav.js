@@ -3,7 +3,7 @@
 (function () {
     "use strict";
     const shellSel = ".site-shell", playerSel = ".music-player-global";
-    let busy = false, lastPath = location.pathname;
+    let busy = false, next = null, lastPath = location.pathname;
     const cache = new Map();
     const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("user-reduced-motion");
     const order = () => Array.from(document.querySelectorAll(".main-nav a")).map((a) => new URL(a.href).pathname);
@@ -16,14 +16,15 @@
         !a.hasAttribute("download") && (!a.target || a.target === "_self");
 
     async function go(url, push) {
-        if (busy) return; busy = true;
+        if (busy) { if (push) next = url; return; } busy = true;
         const slowTimer = setTimeout(() => bar.classList.add("is-on"), 250);
         try {
             const o = order(), from = o.indexOf(location.pathname), to = o.indexOf(url.pathname);
             document.documentElement.style.setProperty("--dd-dir", from === -1 || to === -1 || to >= from ? "1" : "-1");
             const leaving = document.querySelector(shellSel + " > main");
-            if (leaving && !reduced()) leaving.classList.add("is-leaving");
-            const pause = reduced() ? Promise.resolve() : new Promise((r) => setTimeout(r, 170));
+            const glides = Boolean(document.startViewTransition && window.ddGlide && !reduced() && document.documentElement.dataset.version !== "classic" && !document.documentElement.classList.contains("dd-lite"));
+            if (leaving && !reduced() && !glides) leaving.classList.add("is-leaving");
+            const pause = reduced() || glides ? Promise.resolve() : new Promise((r) => setTimeout(r, 170));
             const [pageRes] = await Promise.all([fetchPage(url.href), pause]); const res = pageRes.clone();
             if (!res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) throw new Error("bad response");
             const doc = new DOMParser().parseFromString(await res.text(), "text/html");
@@ -31,8 +32,8 @@
             const player = document.querySelector(playerSel);
             if (!nextShell || !shell || !player) throw new Error("no shell");
 
+            const swap = () => {
             window.__ddCleanup.splice(0).forEach((fn) => fn());
-            const inline = Array.from(nextShell.querySelectorAll("main script:not([src])")).map((s) => s.textContent);
             nextShell.querySelectorAll(playerSel + ", script").forEach((n) => n.remove());
             Array.from(shell.children).forEach((n) => { if (n !== player && !n.contains(player)) n.remove(); });
             if (shell.contains(player) && player.parentElement !== shell) shell.appendChild(player);
@@ -47,22 +48,30 @@
             if (desc && cur) cur.content = desc.content;
             document.body.className = doc.body.className;
             if (push) { history.replaceState({ y: scrollY }, ""); history.pushState({}, "", url.href); }
+            document.querySelectorAll("base").forEach((b) => b.remove());   // only the 404 page has one, and it isn't needed once you've left it
             lastPath = url.pathname;
             window.ddInitMain(); window.ddInitExtra(); if (window.ddInitFx) window.ddInitFx();
-            inline.forEach((code) => { const s = document.createElement("script"); s.textContent = code; document.body.appendChild(s); s.remove(); });
-            const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+            const target = window.ddHash() && document.getElementById(window.ddHash());
             if (target) target.scrollIntoView(); else window.scrollTo({ top: push ? 0 : (history.state && history.state.y) || 0, left: 0, behavior: "instant" });
             const main = document.querySelector("main"); if (main) { main.tabIndex = -1; main.focus({ preventScroll: true }); }
+            };
+            const t = glides ? window.ddGlide("page", swap) : (swap(), null); if (t) await t.updateCallbackDone;
             live.textContent = ""; setTimeout(() => { live.textContent = doc.title; }, 60);
         } catch (err) {
             location.href = url.href;
-        } finally { clearTimeout(slowTimer); bar.classList.remove("is-on"); busy = false; }
+        } finally { clearTimeout(slowTimer); bar.classList.remove("is-on"); busy = false; const wanted = next; next = null; if (wanted && wanted.href !== location.href) go(wanted, true); }
     }
 
     document.addEventListener("click", (e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const a = e.target.closest("a[href]");
         if (!a || !internal(a)) return;
+        const raw = a.getAttribute("href");
+        if (raw[0] === "#") {   // the 404 page has to load its files from the top of the site, which would turn "#main" into a trip to the home page
+            const spot = document.querySelector("base") && document.getElementById(raw.slice(1));
+            if (spot) { e.preventDefault(); spot.tabIndex = -1; spot.scrollIntoView(); spot.focus({ preventScroll: true }); }
+            return;
+        }
         if (a.pathname === location.pathname && a.hash) return; // same-page anchor: let the browser handle it
         e.preventDefault(); go(new URL(a.href), true);
     });

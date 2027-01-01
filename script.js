@@ -1,6 +1,8 @@
 window.ddGo=(href)=>{const a=document.createElement("a");a.href=href;document.body.appendChild(a);a.click();a.remove();};
 window.ddReady=(fn)=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",fn,{once:true}):fn();
 window.__ddCleanup=[];
+// the part after # in the address, read safely. a badly made link used to be able to stop the whole page from starting
+window.ddHash=()=>{try{return decodeURIComponent(location.hash.slice(1));}catch{return "";}};
 
 "use strict";
 
@@ -151,10 +153,8 @@ window.ddInitMain = () => {
     }
 
     // Start at the top with Home selected.
-    if (window.location.hash) {
-        const currentSection = document.querySelector(
-            window.location.hash
-        );
+    if (window.ddHash()) {
+        const currentSection = document.getElementById(window.ddHash());
 
         if (currentSection) {
             setActiveLink(currentSection.id);
@@ -268,11 +268,13 @@ window.ddInitMain = () => {
     }
     const updateScrollBits = () => {
         const range = document.documentElement.scrollHeight - window.innerHeight;
-        progress.style.width = (range > 0 ? window.scrollY / range * 100 : 0) + "%";
+        progress.style.transform = "scaleX(" + (range > 0 ? Math.min(1, window.scrollY / range) : 0).toFixed(4) + ")";
         topButton.classList.toggle("is-visible", window.scrollY > 320);
     };
-    window.addEventListener("scroll", updateScrollBits, {passive:true});
-    window.__ddCleanup.push(() => window.removeEventListener("scroll", updateScrollBits));
+    let bitsTick = false;
+    const queueBits = () => { if (!bitsTick) { bitsTick = true; requestAnimationFrame(() => { bitsTick = false; updateScrollBits(); }); } };
+    window.addEventListener("scroll", queueBits, {passive:true});
+    window.__ddCleanup.push(() => window.removeEventListener("scroll", queueBits));
     updateScrollBits();
     if (!topButton.dataset.ddBound) {
         topButton.dataset.ddBound = "1";
@@ -373,8 +375,8 @@ window.ddReady(window.ddInitMain);
             search.addEventListener("input", runFilter);
             filters.forEach((button) => button.addEventListener("click", () => {
                 activeFilter = button.dataset.projectFilter;
-                filters.forEach((item) => item.classList.toggle("is-active", item === button));
-                runFilter();
+                filters.forEach((item) => { item.classList.toggle("is-active", item === button); item.setAttribute("aria-pressed", String(item === button)); });
+                if (window.ddFlip) window.ddFlip(cards, runFilter); else runFilter();
             }));
             runFilter();
         }
@@ -382,10 +384,9 @@ window.ddReady(window.ddInitMain);
         // Small cursor-follow glow on cards only; never follows the pointer across the whole page.
         if (!reduceMotion && !document.documentElement.classList.contains("user-reduced-motion")) {
             document.querySelectorAll(".link-card, .project-card, .info-card, .gallery-tile").forEach((card) => {
-                card.addEventListener("pointermove", (event) => {
-                    const rect = card.getBoundingClientRect();
-                    card.style.setProperty("--pointer-x", (event.clientX - rect.left) + "px");
-                    card.style.setProperty("--pointer-y", (event.clientY - rect.top) + "px");
+                card.addEventListener("pointermove", (event) => {   // once per frame, and only classic still shows it
+                    if (card._glow) return; card._glow = requestAnimationFrame(() => { card._glow = 0; if (document.documentElement.dataset.version !== "classic") return;
+                        const rect = card.getBoundingClientRect(); card.style.setProperty("--pointer-x", (event.clientX - rect.left) + "px"); card.style.setProperty("--pointer-y", (event.clientY - rect.top) + "px"); });
                 });
             });
         }
@@ -395,9 +396,9 @@ window.ddReady(window.ddInitMain);
         lightbox.className = "image-lightbox";
         lightbox.setAttribute("aria-label", "image viewer");
         lightbox.innerHTML = '<button type="button" class="lightbox-close" aria-label="close image">×</button><button type="button" class="lightbox-prev" aria-label="previous image">‹</button><button type="button" class="lightbox-next" aria-label="next image">›</button><img alt=""><p></p><a class="lightbox-save" download>save image</a>';
-        document.body.appendChild(lightbox);
+        const shots = Array.from(document.querySelectorAll(".gallery-image img, .content-section img[data-lightbox]"));
+        if (shots.length) { lightbox.querySelector(".lightbox-save").href = shots[0].src; document.body.appendChild(lightbox); }   // only pages with pictures need it
         window.__ddCleanup.push(() => lightbox.remove());
-        const shots = Array.from(document.querySelectorAll(".gallery-tile img, .content-section img[data-lightbox]"));
         let shotIndex = 0;
         const show = (i) => {
             shotIndex = (i + shots.length) % shots.length;
@@ -405,14 +406,16 @@ window.ddReady(window.ddInitMain);
             big.src = im.currentSrc || im.src; big.alt = im.alt; lightbox.querySelector(".lightbox-save").href = big.src;
             lightbox.querySelector("p").textContent = (im.dataset.caption || im.alt) + (shots.length > 1 ? "  ·  " + (shotIndex + 1) + " / " + shots.length : "");
         };
-        lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
+        const shut = () => { const back = shots[shotIndex], r = back && back.getBoundingClientRect(), seen = r && r.width && r.bottom > 0 && r.top < innerHeight; if (window.ddMorph && seen) window.ddMorph(lightbox.querySelector("img"), back, () => lightbox.close()); else lightbox.close(); };
+        lightbox.addEventListener("cancel", (event) => { event.preventDefault(); shut(); });
+        lightbox.querySelector(".lightbox-close").addEventListener("click", shut);
         lightbox.querySelector(".lightbox-prev").addEventListener("click", () => show(shotIndex - 1));
         lightbox.querySelector(".lightbox-next").addEventListener("click", () => show(shotIndex + 1));
         lightbox.querySelectorAll(".lightbox-prev, .lightbox-next").forEach((btn) => { btn.hidden = shots.length < 2; });
-        lightbox.addEventListener("click", (event) => { if (event.target === lightbox) lightbox.close(); });
+        lightbox.addEventListener("click", (event) => { if (event.target === lightbox) shut(); });
         shots.forEach((image, i) => {
             image.tabIndex = 0;
-            const open = () => { show(i); lightbox.showModal(); };
+            const open = () => { const change = () => { show(i); lightbox.showModal(); }; if (window.ddMorph) window.ddMorph(image, lightbox.querySelector("img"), change); else change(); };
             image.addEventListener("click", open);
             image.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
         });
@@ -420,9 +423,8 @@ window.ddReady(window.ddInitMain);
         // Useful keyboard navigation without taking over normal browser shortcuts.
         const onKeydown = (event) => {
             if (event.key === "Escape") {
-                if (lightbox.open) lightbox.close();
-                document.querySelector(".main-nav")?.classList.remove("is-open");
-                document.querySelector(".mobile-menu-toggle")?.setAttribute("aria-expanded", "false");
+                const menu = document.querySelector(".main-nav.is-open"), button = document.querySelector(".mobile-menu-toggle");
+                if (menu && button) { menu.classList.remove("is-open"); button.setAttribute("aria-expanded", "false"); button.querySelector("span").textContent = "＋"; button.focus(); }
             }
             if (lightbox.open && shots.length > 1) { if (event.key === "ArrowRight") show(shotIndex + 1); if (event.key === "ArrowLeft") show(shotIndex - 1); }
             if (event.altKey && event.key.toLowerCase() === "h") window.ddGo("index.html");

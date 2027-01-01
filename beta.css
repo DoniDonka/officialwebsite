@@ -5,7 +5,7 @@ html:not([data-version="beta"]) .beta-only { display:none !important; }
 html[data-version="beta"][data-version][data-version] .not-beta { display:none !important; }
 
 html[data-version="beta"][data-version][data-version] {
-    --b-bg:#0b0b0c; --b-panel:#121214; --b-line:#26262b; --b-text:#e6e6e6; --b-soft:#c9c9ce; --b-muted:#92929b; --b-accent:var(--dd-accent-text, #f2f2f2);
+    --b-bg:#0b0b0c; --paper:#0b0b0c; --b-panel:#121214; --b-line:#26262b; --b-text:#e6e6e6; --b-soft:#c9c9ce; --b-muted:#92929b; --b-accent:var(--dd-accent-text, #f2f2f2);
     --b-ease:cubic-bezier(.2,.7,.2,1); --content-width:920px; --background:#0b0b0c; --text:#e6e6e6; --muted:#92929b;
 }
 html[data-version="beta"][data-version][data-version].high-contrast { --b-line:#5a5a62; --b-muted:#c9c9cf; --b-soft:#f0f0f0; --b-text:#fff; }
@@ -22,10 +22,7 @@ html[data-version="beta"][data-version][data-version] .scroll-cue,
 html[data-version="beta"][data-version][data-version] .brand-mark,
 html[data-version="beta"][data-version][data-version] .section-index,
 html[data-version="beta"][data-version][data-version] .section-line { display:none; }
-html[data-version="beta"][data-version][data-version] body::before { opacity:.09; }
-.beta-stars { position:fixed; inset:0; z-index:-1; pointer-events:none; }
-html:not([data-version="beta"]) .beta-stars { display:none; }
-
+html[data-version="beta"][data-version][data-version] .dd-mark { opacity:.09; }
 /* top bar: full width, plain text links */
 html[data-version="beta"][data-version][data-version] .site-header { position:sticky; top:0; z-index:60; width:100%; max-width:none; min-height:60px; margin:0; padding:0 28px; gap:20px; border:0; border-bottom:1px solid var(--b-line); background:var(--b-bg); box-shadow:none; backdrop-filter:none; }
 html[data-version="beta"][data-version][data-version] .site-header.is-scrolled { border-color:var(--b-line); box-shadow:none; }
@@ -52,7 +49,7 @@ html[data-version="beta"][data-version][data-version] .section-heading h2 { colo
 
 /* home, in the old order */
 html[data-version="beta"][data-version][data-version] main:has(> .hero) { display:flex; flex-direction:column; }
-html[data-version="beta"][data-version][data-version] main > .hero { order:1; } html[data-version="beta"][data-version][data-version] main > #numbers { order:2; } html[data-version="beta"][data-version][data-version] main > #now { order:3; }
+html[data-version="beta"][data-version][data-version] main > .hero { order:1; } html[data-version="beta"][data-version][data-version] main > #numbers { order:2; } html[data-version="beta"][data-version][data-version] main > :is(#now, #right-now) { order:3; }
 html[data-version="beta"][data-version][data-version] main > #latest { order:4; } html[data-version="beta"][data-version][data-version] main > #projects { order:5; } html[data-version="beta"][data-version][data-version] main > #github-live { order:6; }
 html[data-version="beta"][data-version][data-version] main > #about { order:7; } html[data-version="beta"][data-version][data-version] main > .link-grid { order:8; } html[data-version="beta"][data-version][data-version] main > .status-strip { order:9; }
 html[data-version="beta"][data-version][data-version] .hero { display:block; width:min(920px, calc(100% - 56px)); min-height:0; margin:0 auto; padding:72px 0 64px; background:none; }
@@ -82,8 +79,8 @@ html[data-version="beta"][data-version][data-version] .lab-controls button[aria-
 /* flat cards */
 html[data-version="beta"][data-version][data-version] .info-card, html[data-version="beta"][data-version][data-version] .project-card, html[data-version="beta"][data-version][data-version] .about-panel, html[data-version="beta"][data-version][data-version] .home-stat, html[data-version="beta"][data-version][data-version] .gallery-tile,
 html[data-version="beta"][data-version][data-version] .gh-card, html[data-version="beta"][data-version][data-version] .featured-release, html[data-version="beta"][data-version][data-version] .status-strip, html[data-version="beta"][data-version][data-version] .project-tools, html[data-version="beta"][data-version][data-version] .stat,
-html[data-version="beta"][data-version][data-version] .faq-list details, html[data-version="beta"][data-version][data-version] .copy-box, html[data-version="beta"][data-version][data-version] .lang-grid > div, html[data-version="beta"][data-version][data-version] .stack-cards > div, html[data-version="beta"][data-version][data-version] .zc-spec-grid > div,
-html[data-version="beta"][data-version][data-version] .stack-chip, html[data-version="beta"][data-version][data-version] .swatch, html[data-version="beta"][data-version][data-version] .tool, html[data-version="beta"][data-version][data-version] .version-card, html[data-version="beta"][data-version][data-version] .check-row {
+html[data-version="beta"][data-version][data-version] .faq-list details, html[data-version="beta"][data-version][data-version] .copy-box, html[data-version="beta"][data-version][data-version] .lang-grid > *, html[data-version="beta"][data-version][data-version] .stack-cards > div, html[data-version="beta"][data-version][data-version] .zc-spec-grid > div,
+html[data-version="beta"][data-version][data-version] .stack-chip, html[data-version="beta"][data-version][data-version] .swatch {
     border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); box-shadow:none; backdrop-filter:none; }
 html[data-version="beta"][data-version][data-version] a.info-card:hover, html[data-version="beta"][data-version][data-version] .project-card:hover, html[data-version="beta"][data-version][data-version] .gallery-tile:hover, html[data-version="beta"][data-version][data-version] .gh-card:hover, html[data-version="beta"][data-version][data-version] .home-stat:hover { border-color:#44444d; background:var(--b-panel); }
 html[data-version="beta"][data-version][data-version] .info-card::after, html[data-version="beta"][data-version][data-version] .project-card::after, html[data-version="beta"][data-version][data-version] .gallery-tile::after, html[data-version="beta"][data-version][data-version] .link-card::after { content:none; }
@@ -129,9 +126,8 @@ html[data-version="beta"][data-version][data-version] .gallery-tile > span, html
 html[data-version="beta"][data-version][data-version] .gallery-tile > small { padding:0 14px 14px; font-size:12px; color:var(--b-muted); } html[data-version="beta"][data-version][data-version] .gallery-tile figcaption { padding-bottom:14px; }
 
 /* forms */
-html[data-version="beta"][data-version][data-version] .field input, html[data-version="beta"][data-version][data-version] .field select, html[data-version="beta"][data-version][data-version] .field textarea, html[data-version="beta"][data-version][data-version] .project-tools input, html[data-version="beta"][data-version][data-version] .faq-tools input,
-html[data-version="beta"][data-version][data-version] .tool input, html[data-version="beta"][data-version][data-version] .tool textarea { border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); color:var(--b-text); font-size:15px; }
-html[data-version="beta"][data-version][data-version] .about-panel .field input, html[data-version="beta"][data-version][data-version] .about-panel .field select, html[data-version="beta"][data-version][data-version] .about-panel .field textarea, html[data-version="beta"][data-version][data-version] .project-tools input, html[data-version="beta"][data-version][data-version] .tool input, html[data-version="beta"][data-version][data-version] .tool textarea { background:var(--b-bg); }
+html[data-version="beta"][data-version][data-version] .field input, html[data-version="beta"][data-version][data-version] .field select, html[data-version="beta"][data-version][data-version] .field textarea, html[data-version="beta"][data-version][data-version] .project-tools input, html[data-version="beta"][data-version][data-version] .faq-tools input { border:1px solid var(--b-line); border-radius:4px; background:var(--b-panel); color:var(--b-text); font-size:15px; }
+html[data-version="beta"][data-version][data-version] .about-panel .field input, html[data-version="beta"][data-version][data-version] .about-panel .field select, html[data-version="beta"][data-version][data-version] .about-panel .field textarea, html[data-version="beta"][data-version][data-version] .project-tools input { background:var(--b-bg); }
 html[data-version="beta"][data-version][data-version] .ddf { --ddf-bg:var(--b-panel); --ddf-panel:var(--b-bg); --ddf-field:var(--b-bg); --ddf-line:var(--b-line); border-radius:4px; }
 html[data-version="beta"][data-version][data-version] .dd-settings-panel, html[data-version="beta"][data-version][data-version] .dd-update-modal, html[data-version="beta"][data-version][data-version] .dd-toast { border-color:var(--b-line); border-radius:6px; background:var(--b-panel); }
 
@@ -153,20 +149,6 @@ html[data-version="beta"][data-version][data-version] .footer-links, html[data-v
 html[data-version="beta"][data-version][data-version] .copy-page-link { margin:0; }
 html[data-version="beta"][data-version][data-version] .footer-tools .reset-settings { padding:5px 10px; border:1px solid var(--b-line); border-radius:4px; text-decoration:none; }
 
-/* cursor: a dot, and a ring that catches up. beta.js only turns this on for a real mouse */
-#cursor-dot, #cursor-ring { position:fixed; left:0; top:0; z-index:3000; border-radius:50%; pointer-events:none; opacity:0; will-change:transform; }
-#cursor-dot { width:6px; height:6px; margin:-3px 0 0 -3px; background:var(--b-accent, #f2f2f2); }
-#cursor-ring { width:28px; height:28px; margin:-14px 0 0 -14px; }
-#cursor-ring::before { content:""; position:absolute; inset:0; border:1px solid #92929b; border-radius:50%; transition:transform .2s, border-color .2s; }
-#cursor-ring.hover::before { transform:scale(1.65); border-color:var(--b-accent, #f2f2f2); } #cursor-ring.click::before { transform:scale(.7); }
-html.beta-cursor #cursor-dot, html.beta-cursor #cursor-ring { opacity:1; }
-html.beta-cursor.cursor-away #cursor-dot, html.beta-cursor.cursor-away #cursor-ring { opacity:0; }
-html.beta-cursor body, html.beta-cursor body * { cursor:none !important; }
-/* keep the normal cursor where the drawn one can't go, or where you need to aim at text */
-html.beta-cursor dialog, html.beta-cursor dialog *, html.beta-cursor :fullscreen, html.beta-cursor :fullscreen *, html.beta-cursor iframe { cursor:auto !important; }
-html.beta-cursor input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]), html.beta-cursor textarea { cursor:text !important; }
-html.beta-cursor select { cursor:default !important; }
-
 @media (max-width: 1000px) and (min-width: 701px) { html[data-version="beta"][data-version][data-version] .main-nav { gap:12px; } html[data-version="beta"][data-version][data-version] .main-nav .nav-link { font-size:13px; } html[data-version="beta"][data-version][data-version] .site-header { gap:12px; padding:0 18px; } }
 @media (max-width: 700px) {
     html[data-version="beta"][data-version][data-version] .page-hero, html[data-version="beta"][data-version][data-version] .page-content, html[data-version="beta"][data-version][data-version] .content-section, html[data-version="beta"][data-version][data-version] .link-grid, html[data-version="beta"][data-version][data-version] .status-strip, html[data-version="beta"][data-version][data-version] .hero { width:calc(100% - 36px); }
@@ -183,4 +165,4 @@ html.beta-cursor select { cursor:default !important; }
 html[data-version="beta"][data-version][data-version] .music-player-global.is-mini { max-width:calc(100% - 28px); }
 html[data-version="beta"][data-version][data-version] .is-mini .music-title { flex:0 1 auto; min-width:0; } html[data-version="beta"][data-version][data-version] .is-mini .music-details { min-width:0; overflow:hidden; }
 html[data-version="beta"][data-version][data-version] .info-card :is(.project-status, .repo-live, .card-meta) { display:block; }
-@media (hover: none) { .dd-settings-row.beta-only { display:none !important; } }
+html[data-version="beta"] { background:#0b0b0c !important; } html[data-version="beta"][data-version][data-version] body { background:none; }

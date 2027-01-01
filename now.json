@@ -1,0 +1,10 @@
+{
+  "how to edit": "change the words between the quotes, keep the commas and brackets, then commit. add or remove whole { } lines if you want more or less.",
+  "updated": "dec 31, 2026",
+  "items": [
+    { "what": "roblox games", "note": "stress your bridge and cavernastra depths" },
+    { "what": "zerocoord", "note": "my android app. ios comes after" },
+    { "what": "websites and python", "note": "this site, neurux, and whatever i need at the time" },
+    { "what": "electronics", "note": "sensors and boards, the stuff that got me started" }
+  ]
+}

@@ -2,22 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://hcaptcha.com https://*.hcaptcha.com; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://api.github.com https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com; frame-src https://hcaptcha.com https://*.hcaptcha.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>privacy — donidonka</title>
 <meta name="description" content="what donidonka.info stores on your device and what leaves it.">
 <meta name="theme-color" content="#030405">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261230">
-<link rel="stylesheet" href="extras.css?v=20261230">
-<link rel="stylesheet" href="beta.css?v=20261230">
-<script src="script.js?v=20261230" defer></script>
-<script src="config.js?v=20261230" defer></script>
-<script src="beta.js?v=20261230" defer></script>
-<script src="extras.js?v=20261230" defer></script>
-<script src="nav.js?v=20261230" defer></script>
+<script src="early.js?v=20261231d"></script>
+<link rel="preload" href="assets/plex-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/plex-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261231d">
+<link rel="stylesheet" href="extras.css?v=20261231d">
+<link rel="stylesheet" href="beta.css?v=20261231d">
+<script src="script.js?v=20261231d" defer></script>
+<script src="config.js?v=20261231d" defer></script>
+<script src="cursor.js?v=20261231d" defer></script>
+<script src="beta.js?v=20261231d" defer></script>
+<script src="motion.js?v=20261231d" defer></script>
+<script src="work.js?v=20261231d" defer></script>
+<script src="extras.js?v=20261231d" defer></script>
+<script src="nav.js?v=20261231d" defer></script>
 <link rel="icon" type="image/png" href="assets/profile-rifle.png">
 <meta property="og:title" content="privacy — donidonka">
 <meta property="og:description" content="what donidonka.info stores on your device and what leaves it.">
@@ -29,11 +33,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://donidonka.info/privacy.html">
-<script>try{if(!sessionStorage.getItem('dd-intro')){document.documentElement.classList.add('dd-intro');sessionStorage.setItem('dd-intro','1');setTimeout(function(){document.documentElement.classList.remove('dd-intro')},2400)}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="alternate" type="application/atom+xml" title="donidonka.info updates" href="feed.xml">
-<script>try{var a=localStorage.getItem('dd-accent');if(a)document.documentElement.dataset.accent=a;var z=localStorage.getItem('dd-text');if(z)document.documentElement.style.setProperty('--dd-zoom',z);var v=localStorage.getItem('dd-version');if(v==='classic'||v==='beta')document.documentElement.dataset.version=v}catch(e){}</script>
 </head>
 <body><div class="site-shell">
 <header class="site-header">
@@ -42,16 +44,23 @@
 <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
 <a class="nav-link" href="index.html">home</a><a class="nav-link" href="projects.html">projects</a><a class="nav-link" href="links.html">links</a><a class="nav-link" href="about.html">about</a><a class="nav-link" href="gallery.html">gallery</a><a class="nav-link" href="updates.html">updates</a><a class="nav-link" href="contact.html">contact</a>
 </nav></header><main>
-<section class="page-hero"><div class="page-label">/ PRIVACY</div><h1>what this site does with your data.</h1><p>short version: almost nothing. here is the long version, in plain words.</p></section>
-<section class="page-content"><div class="about-panel"><p class="section-kicker">// stays on your device</p>
-<p class="about-text">these live in your browser's own storage and are never sent anywhere: music volume, loop, visualizer style and player size, the contrast, motion, snow, cursor and site version switches, your accent colour and text size, how many times you opened the home page, which changelog entries or overhaul notes you've seen, which hidden things you've found, the numbers on your stats page, your sketch if you made one, your best score in the snow game, and a draft ticket plus the ids of tickets you've sent.</p></div></section>
-<section class="page-content"><div class="about-panel"><p class="section-kicker">// leaves your device</p>
+<section class="page-hero has-draw"><div class="page-label">/ PRIVACY</div><h1>what this site does with your data.</h1><p>short version: almost nothing. here is the long version, in plain words.</p><div class="hero-draw pencil" data-draw="lock" role="img" aria-label="pencil drawing of a padlock and a key"></div></section>
+<section class="page-content"><div class="about-panel"><h2 class="gallery-heading">stays on your device</h2>
+<p class="about-text">these live in your browser's own storage and are never sent anywhere: music volume, loop, visualizer style and player size, the contrast, motion, snow, cursor, effects and site version switches, your accent colour and text size, how many times you opened the home page, which changelog entries or overhaul notes you've seen, which hidden things you've found, the numbers on your stats page, your sketch if you made one, and a draft ticket plus the ids of tickets you've sent. a draft is gone once you send it, or after a week if you don't.</p></div></section>
+<section class="page-content"><div class="about-panel"><h2 class="gallery-heading">leaves your device</h2>
 <dl class="fact-list"><div><dt>hosting</dt><dd>the site is served by github pages, so github can see ordinary visit information the way any host can. that's under github's own policy, not something i can see.</dd></div>
-<div><dt>fonts</dt><dd>the font comes from google fonts, so your browser asks google for it.</dd></div>
-<div><dt>github</dt><dd>the home, projects, code and site check pages ask github's public api about my repos. that request goes from your browser straight to github.</dd></div>
-<div><dt>tickets</dt><dd>only if you press send. the form uses hcaptcha to block spam and passes your message through web3forms, which emails it to me. nothing is sent while you're typing.</dd></div></dl></div></section>
-<section class="page-content"><div class="about-panel"><p class="section-kicker">// what it doesn't do</p>
-<p class="about-text">no analytics, no ads, no cookies, no accounts, no fingerprinting, no selling anything. there's no server of mine that sees your visit.</p>
+<div><dt>github</dt><dd>the home and projects pages ask github's public api about my repos. that request goes from your browser straight to github.</dd></div>
+<div><dt>spam check</dt><dd>the contact page and the full ticket form load hcaptcha, so hcaptcha can see that your browser opened the form. no other page does that.</dd></div>
+<div><dt>tickets</dt><dd>your message only goes out when you press send. it passes through web3forms, which emails it to me. nothing is sent while you're typing.</dd></div></dl></div></section>
+<section class="page-content"><div class="about-panel"><h2 class="gallery-heading">how it's kept safe</h2>
+<dl class="fact-list"><div><dt>scripts</dt><dd>every page tells your browser to only run code that comes from this site, plus the spam check. if anyone manages to sneak something else in, it doesn't run.</dd></div>
+<div><dt>your info</dt><dd>the same rule covers where a page can send things. it's github, the form service and the spam check, and nowhere else.</dd></div>
+<div><dt>copies</dt><dd>this site won't open inside someone else's page, so nobody can hide it under a fake button.</dd></div>
+<div><dt>tickets</dt><dd>there's a limit on how many you can send, and it warns you if you're about to send something that looks like a password or a card number. i'll never ask you for either.</dd></div>
+<div><dt>zerocoord</dt><dd>the app is signed, and you can <a href="zerocoord.html#make-sure-it-s-the-real-one">check your download</a> against mine.</dd></div></dl>
+<p class="about-text" style="margin-top:18px">found something that isn't safe? please <a href="contact.html?topic=bug">tell me</a> before you tell anyone else, and i'll fix it.</p></div></section>
+<section class="page-content"><div class="about-panel"><h2 class="gallery-heading">what it doesn't do</h2>
+<p class="about-text">no analytics, no ads, no cookies, no accounts, no fingerprinting, no selling anything. there's no server of mine that sees your visit. the font, the music and the pictures all come from this site.</p>
 <p class="about-text" style="margin-top:14px">want it all gone? this clears everything the site stored on this device.</p><div class="lab-controls"><button type="button" data-action="clear-all">clear everything this site stored</button></div></div></section>
 </main>
 <div class="music-player music-player-global" aria-label="background music player">

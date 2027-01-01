@@ -43,7 +43,8 @@
             advNote.innerHTML = on ? "advanced options are open just below. bug and idea details show up under your message box." : noteOff;
             count(); preview();
         }
-        const count = () => { el("t-count").textContent = f.message.value.length + " / 2000"; };
+        const count = () => { el("t-count").textContent = f.message.value.length + " / 2000"; warn(); };
+        const warn = () => { const w = el("t-warn"), text = window.ddSecretHint ? window.ddSecretHint(Array.from(form.elements).filter((x) => /^(text|url|textarea)$/.test(x.type) && x.name !== "website" && !x.disabled).map((x) => x.value).join("\n")) : ""; if (w && w.textContent !== text) w.textContent = text; };
 
         function entries() {   // advanced details, in the order they're written in the email
             const e = [], via = f.reply_via.value; if (!adv()) return e;
@@ -64,8 +65,12 @@
         // ---- draft: every field, kept while you click around, cleared once sent ----
         const draftKey = "dd-ticket-draft"; let draftTimer = 0;
         if (store.get("dd-ticket-adv") === "1") boxes.forEach((bx) => { bx.hidden = false; });
-        try { const d = JSON.parse(store.get(draftKey) || "null"); if (d) Object.entries(d).forEach(([n, v]) => { const x = f[n]; if (!x || x.name === "website") return; if (x.type === "checkbox") x.checked = !!v; else if (n === "topic" && q) return; else x.value = v; }); } catch {}
-        const save = () => { const d = {}; Array.from(form.elements).forEach((x) => { if (!x.name || x.name === "website" || x.type === "submit" || x.type === "button") return; if (x.type === "checkbox") d[x.name] = x.checked; else if (x.value) d[x.name] = x.value; });
+        try { let d = JSON.parse(store.get(draftKey) || "null"); if (d && d._at && Date.now() - d._at > 6048e5) { store.del(draftKey); d = null; } if (d) Object.entries(d).forEach(([n, v]) => { const x = f[n]; if (!x || x.name === "website") return; if (x.type === "checkbox") x.checked = !!v; else if (n === "topic" && q) return; else x.value = v; }); } catch {}
+        // "ask me about it" on a project brings its name along. only names from this list, so a link can't put words in someone's ticket
+        const NAMES = { "stress-your-bridge": "Stress Your Bridge", "cavernastra-depths": "Cavernastra Depths", securetext: "SecureText", neurux: "Neurux", "ckrp-tools": "CK:RP tools", "this-site": "donidonka.info", soundboard: "the soundboard", labsheet: "labsheet", zerocoord: "ZeroCoord" };
+        const about = new URLSearchParams(location.search).get("about"), known = Object.prototype.hasOwnProperty.call(NAMES, about) ? NAMES[about] : "";
+        if (known && !val("subject")) f.subject.value = "about " + known; if (known && f.project && Array.from(f.project.options).some((o) => o.text === known)) f.project.value = known;
+        const save = () => { const d = { _at: Date.now() }; Array.from(form.elements).forEach((x) => { if (!x.name || x.name === "website" || x.type === "submit" || x.type === "button") return; if (x.type === "checkbox") d[x.name] = x.checked; else if (x.value) d[x.name] = x.value; });
             if (val("subject") || val("message") || val("reply")) { store.set(draftKey, JSON.stringify(d)); el("t-draft").textContent = "draft saved on this device"; } else { store.del(draftKey); el("t-draft").textContent = ""; } };
         const later = () => { sync(); clearTimeout(draftTimer); draftTimer = setTimeout(save, 500); };
         form.addEventListener("input", later); form.addEventListener("change", later);
